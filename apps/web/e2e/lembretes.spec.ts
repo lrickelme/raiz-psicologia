@@ -208,4 +208,14 @@ test.describe("lembretes", () => {
     await page.reload();
     await expect(cartoes(page)).toHaveCount(1);
   });
+
+  test("rotas com lembretes e chamadas do BFF saem sem cache", async ({ page }) => {
+    for (const rota of ["/lembretes", "/"]) {
+      const pagina = await page.goto(rota);
+      expect(pagina?.headers()["cache-control"]).toContain("no-store");
+    }
+    const resposta = await page.request.get("/api/v1/lembretes");
+    expect(resposta.status()).toBe(200);
+    expect(resposta.headers()["cache-control"]).toBe("private, no-store");
+  });
 });

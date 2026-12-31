@@ -39,7 +39,7 @@
 
 ## 4. Fechamento
 
-- [ ] 4.1 Conferir cada cenário da delta spec contra o comportamento real, com relatório em `verificacao.md`
-- [ ] 4.2 Confirmar que a rota de lembretes não é cacheada
-- [ ] 4.3 `pnpm -r test`, `pnpm -r build` e a suíte e2e
-- [ ] 4.4 `openspec validate 05-lembretes --strict`
+- [x] 4.1 Conferir cada cenário da delta spec contra o comportamento real, com relatório em `verificacao.md`
+- [x] 4.2 Confirmar que a rota de lembretes não é cacheada
+- [x] 4.3 `pnpm -r test`, `pnpm -r build` e a suíte e2e
+- [x] 4.4 `openspec validate 05-lembretes --strict`
