@@ -69,12 +69,6 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
     void queryClient.invalidateQueries({ queryKey: chaves.evolucoes(pacienteId) });
   }
 
-  function fecharEditor() {
-    setEdicao(null);
-    // O rascunho mudou no servidor enquanto o editor estava aberto.
-    void queryClient.invalidateQueries({ queryKey: chaves.rascunho(pacienteId, atendimentoId) });
-  }
-
   async function descartar() {
     if (!window.confirm("Descartar este rascunho? O texto não poderá ser recuperado.")) return;
     await descartarRascunho(pacienteId, atendimentoId);
@@ -105,7 +99,11 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
           )}
         </div>
         {ativo && edicao === null && !rascunhoIlegivel && (
-          <Botao onClick={() => setEdicao({ tipo: "nova", rascunho: pendente ?? null })}>
+          <Botao
+            // Abrir antes de saber do rascunho deixaria o texto novo por cima dele.
+            disabled={rascunho.isFetching}
+            onClick={() => setEdicao({ tipo: "nova", rascunho: pendente ?? null })}
+          >
             {pendente ? "Continuar evolução" : "Nova evolução"}
           </Botao>
         )}
@@ -151,14 +149,14 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
           rascunho={edicao.rascunho}
           retido={edicao.retido}
           onGravada={concluir}
-          onFechar={fecharEditor}
+          onFechar={() => setEdicao(null)}
         />
       )}
       {edicao?.tipo === "retificacao" && (
         <PainelRetificacao
           evolucao={edicao.evolucao}
           retido={edicao.retido}
-          onBloquear={(texto) =>
+          onReter={(texto) =>
             reter(pacienteId, atendimentoId, { tipo: "retificacao", texto, evolucao: edicao.evolucao })
           }
           onRetificada={() => {

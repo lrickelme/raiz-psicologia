@@ -86,6 +86,17 @@
   textarea {
     font-size: 1rem !important;
   }
+  /* Editor em tela cheia: o resto da página sai da vista, do foco e do leitor de tela. */
+  html:has([data-tela-cheia]) {
+    overflow: hidden;
+  }
+  body:has([data-tela-cheia]) {
+    visibility: hidden;
+  }
+  [data-tela-cheia],
+  dialog {
+    visibility: visible;
+  }
   /* O item focado pelo teclado não fica atrás da navegação inferior. */
   html {
     scroll-padding-bottom: 5rem;

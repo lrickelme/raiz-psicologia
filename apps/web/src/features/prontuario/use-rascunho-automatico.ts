@@ -94,6 +94,15 @@ export function useRascunhoAutomatico({ chave, texto, textoSalvo, ativo, aoPerde
     [],
   );
 
+  // Trocar de aplicativo congela a página, e o celular pode encerrá-la dali.
+  useEffect(() => {
+    const aoEsconder = () => {
+      if (document.visibilityState === "hidden" && agendado.current !== null) salvarAgora();
+    };
+    document.addEventListener("visibilitychange", aoEsconder);
+    return () => document.removeEventListener("visibilitychange", aoEsconder);
+  }, [salvarAgora]);
+
   // Fechar a aba com texto ainda não salvo pede confirmação ao navegador.
   const naoSalvo = situacao === "pendente" || situacao === "salvando" || situacao === "sem-sessao";
   useEffect(() => {
@@ -110,5 +119,8 @@ export function useRascunhoAutomatico({ chave, texto, textoSalvo, ativo, aoPerde
     await fila.current;
   }, []);
 
-  return { situacao, salvoEm, salvarAgora, descarregar };
+  /** Se o servidor ainda não tem o texto do editor. Vale também depois de desmontado. */
+  const haNaoSalvo = useCallback(() => textoAtual.current !== ultimoSalvo.current, []);
+
+  return { situacao, salvoEm, salvarAgora, descarregar, haNaoSalvo };
 }

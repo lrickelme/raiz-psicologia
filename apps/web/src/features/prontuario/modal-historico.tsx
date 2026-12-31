@@ -23,7 +23,7 @@ export function ModalHistorico({ id, onFechar }: { id: string | null; onFechar: 
           {historico.error.message}
         </p>
       )}
-      <ol className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
+      <ol className="flex flex-col gap-3 ampla:max-h-[70vh] ampla:overflow-y-auto">
         {versoes.map((versao, i) => (
           <li
             key={versao.id}

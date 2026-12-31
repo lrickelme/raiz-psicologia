@@ -67,6 +67,9 @@ test("prontuário e perfil contra a tela de pacientes do design-ref", async ({ p
   await page.getByLabel("Texto da evolução").fill("Paciente chegou pontualmente. Relata semana difícil no trabalho.");
   await page.getByText(/Rascunho salvo às/).waitFor();
   await capturar(page, "prontuario-editor");
+  await page.setViewportSize({ width: 390, height: 460 });
+  await page.screenshot({ path: join(SAIDA, "prontuario-editor-teclado-390.png") });
+  await page.setViewportSize(AMPLA);
   await page.getByRole("button", { name: "Fechar e continuar depois" }).click();
   await page.reload();
   await page.getByText("Há um rascunho não gravado").waitFor();
@@ -75,6 +78,10 @@ test("prontuário e perfil contra a tela de pacientes do design-ref", async ({ p
   await page.getByRole("button", { name: "Ler evolução" }).first().click();
   await page.getByRole("button", { name: "Retificar" }).click();
   await capturar(page, "prontuario-retificacao");
+  // Metade da tela, como sobra com o teclado do celular aberto.
+  await page.setViewportSize({ width: 390, height: 460 });
+  await page.screenshot({ path: join(SAIDA, "prontuario-retificacao-teclado-390.png") });
+  await page.setViewportSize(AMPLA);
   await page.getByRole("button", { name: "Cancelar" }).click();
 
   await page.getByRole("button", { name: "Histórico de versões" }).click();

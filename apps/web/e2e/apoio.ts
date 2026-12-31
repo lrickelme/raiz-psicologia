@@ -51,3 +51,17 @@ export function sql(comando: string) {
     stdio: ["pipe", "ignore", "inherit"],
   });
 }
+
+/** A tela de bloqueio. */
+export const tela = (page: Page) => page.getByRole("heading", { name: "Tela bloqueada" });
+export const bloquear = (page: Page) => page.getByRole("button", { name: "Bloquear agora" }).click();
+
+export async function desbloquear(page: Page) {
+  await page.getByLabel("Senha").fill(CREDENCIAL.senha);
+  await page.getByRole("button", { name: "Desbloquear" }).click();
+  await expect(tela(page)).toHaveCount(0);
+}
+
+export async function registradoNoServidor(page: Page) {
+  await expect.poll(async () => (await page.request.get("/api/v1/pacientes")).status()).toBe(423);
+}

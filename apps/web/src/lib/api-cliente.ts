@@ -28,14 +28,14 @@ type OpcoesChamada = Omit<RequestInit, "body"> & {
 };
 
 /**
- * Chamada à API pelo BFF, a partir do navegador. Sessão vencida leva ao login
+ * Requisição à API pelo BFF, a partir do navegador. Sessão vencida leva ao login
  * com navegação completa, para não sobrar estado em memória; sessão bloqueada,
  * à tela de bloqueio.
  */
-export async function chamarApi<T>(
+async function requisitar(
   caminho: string,
   { corpo, redirecionarEm401 = true, ...init }: OpcoesChamada = {},
-): Promise<T> {
+): Promise<Response> {
   let resposta: Response;
   try {
     resposta = await fetch(`/api/v1${caminho}`, {
@@ -52,11 +52,25 @@ export async function chamarApi<T>(
     window.location.replace(`/login?de=${encodeURIComponent(de)}`);
   }
   if (resposta.status === 423) acompanharBloqueio();
-  if (resposta.status === 204) return undefined as T;
-
-  const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
+    const dados = await resposta.json().catch(() => ({}));
     throw new ErroApi(resposta.status, dados.detail ?? FALHA_DO_SERVIDOR, dados.campos, dados);
   }
-  return dados as T;
+  return resposta;
+}
+
+export async function chamarApi<T>(caminho: string, opcoes?: OpcoesChamada): Promise<T> {
+  const resposta = await requisitar(caminho, opcoes);
+  if (resposta.status === 204) return undefined as T;
+  return resposta.json().catch(() => ({}));
+}
+
+/** Arquivo em memória, com o nome dado pela API. */
+export async function baixarArquivo(caminho: string): Promise<File> {
+  const resposta = await requisitar(caminho);
+  const nome = /filename="([^"]+)"/.exec(resposta.headers.get("content-disposition") ?? "")?.[1];
+  const conteudo = await resposta.blob().catch(() => {
+    throw new ErroApi(0, SEM_CONEXAO);
+  });
+  return new File([conteudo], nome ?? "arquivo", { type: conteudo.type });
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { horaLocal, TEXTO_EVOLUCAO_MAX, type RascunhoEvolucao } from "@raiz/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { ErroApi } from "@/lib/api-cliente";
-import { antesDeBloquear } from "@/lib/bloqueio";
-import { descartarRascunho, gravarEvolucao } from "./consultas";
+import { antesDeBloquear, estaBloqueada } from "@/lib/bloqueio";
+import { chaves, descartarRascunho, gravarEvolucao } from "./consultas";
 import { quando } from "./formatar";
+import { MolduraEditor } from "./moldura-editor";
 import { ModalReautenticacao } from "./reautenticacao";
 import { esquecer, reter } from "./texto-retido";
 import { useRascunhoAutomatico, type SituacaoRascunho } from "./use-rascunho-automatico";
@@ -52,6 +54,7 @@ export function EditorEvolucao({
   onGravada,
   onFechar,
 }: EditorEvolucaoProps) {
+  const queryClient = useQueryClient();
   const campoId = useId();
   const [texto, setTexto] = useState(retido ?? rascunho?.texto ?? "");
   const [gravando, setGravando] = useState(false);
@@ -80,6 +83,23 @@ export function EditorEvolucao({
   });
   useEffect(() => antesDeBloquear(() => aoBloquear.current()), []);
 
+  /** Gravada ou descartada: não há mais rascunho a preservar. */
+  const resolvida = useRef(false);
+  const aoSair = useRef<() => Promise<unknown>>(async () => {});
+  useEffect(() => {
+    aoSair.current = async () => {
+      if (!resolvida.current && !estaBloqueada() && texto.trim() && auto.haNaoSalvo()) {
+        auto.salvarAgora();
+        await auto.descarregar();
+        if (auto.haNaoSalvo()) reter(pacienteId, atendimentoId, { tipo: "nova", texto });
+      }
+      // O rascunho mudou no servidor enquanto o editor estava aberto.
+      await queryClient.resetQueries({ queryKey: chaves.rascunho(pacienteId, atendimentoId) });
+    };
+  });
+  // Também pelo "voltar" do celular, que desmonta o editor sem passar por `fechar`.
+  useEffect(() => () => void aoSair.current(), []);
+
   async function gravar() {
     if (!texto.trim()) {
       setErro("Escreva a evolução antes de gravar.");
@@ -91,11 +111,13 @@ export function EditorEvolucao({
       // Nenhum salvamento pode chegar ao servidor depois da gravação e
       // recriar o rascunho que ela consome.
       await auto.descarregar();
+      resolvida.current = true;
       await gravarEvolucao(pacienteId, texto, atendimentoId);
       // Se a tela foi bloqueada com a gravação a caminho, o texto já não é preciso.
       esquecer(pacienteId, atendimentoId);
       onGravada();
     } catch (falha) {
+      resolvida.current = false;
       if (falha instanceof ErroApi && falha.status === 401) setSemSessao(true);
       else setErro(falha instanceof Error ? falha.message : String(falha));
       setGravando(false);
@@ -103,8 +125,13 @@ export function EditorEvolucao({
   }
 
   async function fechar() {
-    if (auto.situacao === "pendente") auto.salvarAgora();
+    setErro(null);
+    if (auto.haNaoSalvo()) auto.salvarAgora();
     await auto.descarregar();
+    if (texto.trim() && auto.haNaoSalvo()) {
+      setErro("O rascunho não foi salvo. O texto continua aqui: tente de novo antes de fechar.");
+      return;
+    }
     onFechar();
   }
 
@@ -112,14 +139,12 @@ export function EditorEvolucao({
     if (!window.confirm("Descartar este rascunho? O texto não poderá ser recuperado.")) return;
     await auto.descarregar();
     await descartarRascunho(pacienteId, atendimentoId);
+    resolvida.current = true;
     onFechar();
   }
 
   return (
-    <section
-      aria-labelledby={`${campoId}-titulo`}
-      className="flex flex-col gap-3 rounded-[14px] border-[1.5px] border-raiz-vinho/40 bg-raiz-superficie px-[18px] py-4"
-    >
+    <MolduraEditor tituloId={`${campoId}-titulo`} className="border-raiz-vinho/40">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h3
           id={`${campoId}-titulo`}
@@ -130,7 +155,7 @@ export function EditorEvolucao({
             {atendimento ? `atendimento de ${quando(atendimento.inicio)}` : "avulsa"}
           </span>
         </h3>
-        <span className="text-raiz-legenda text-raiz-texto-terciario">
+        <span className="text-raiz-legenda text-raiz-texto-terciario [@container_(height<34rem)]:hidden">
           Data e hora do registro: as do momento da gravação.
         </span>
       </header>
@@ -148,7 +173,7 @@ export function EditorEvolucao({
         disabled={gravando}
         aria-invalid={erro ? true : undefined}
         aria-describedby={`${campoId}-situacao`}
-        className="min-h-60 resize-y rounded-raiz-campo border-[1.5px] border-raiz-borda-forte bg-raiz-superficie px-3.5 py-3 text-raiz-corpo leading-relaxed text-raiz-marrom focus:border-raiz-vinho focus:outline-none disabled:opacity-60"
+        className="min-h-24 flex-1 resize-none rounded-raiz-campo border-[1.5px] border-raiz-borda-forte bg-raiz-superficie px-3.5 py-3 text-raiz-corpo leading-relaxed text-raiz-marrom focus:border-raiz-vinho focus:outline-none disabled:opacity-60 ampla:min-h-60 ampla:flex-none ampla:resize-y"
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -186,17 +211,22 @@ export function EditorEvolucao({
         </p>
       )}
 
-      <footer className="flex flex-wrap justify-end gap-2.5">
+      <footer className="flex justify-end gap-2.5 max-ampla:*:flex-1 max-ampla:*:px-2 ampla:flex-wrap">
         {(rascunho || auto.situacao !== "vazio") && (
-          <Botao variante="secundario" onClick={descartar} disabled={gravando}>
-            Descartar rascunho
+          <Botao variante="secundario" onClick={descartar} disabled={gravando} aria-label="Descartar rascunho">
+            <span>Descartar<span className="max-ampla:hidden"> rascunho</span></span>
           </Botao>
         )}
-        <Botao variante="secundario" onClick={fechar} disabled={gravando}>
-          Fechar e continuar depois
+        <Botao
+          variante="secundario"
+          onClick={fechar}
+          disabled={gravando || semSessao}
+          aria-label="Fechar e continuar depois"
+        >
+          <span>Fechar<span className="max-ampla:hidden"> e continuar depois</span></span>
         </Botao>
-        <Botao onClick={gravar} disabled={gravando || semSessao}>
-          {gravando ? "Gravando…" : "Gravar evolução"}
+        <Botao onClick={gravar} disabled={gravando || semSessao} aria-label={gravando ? undefined : "Gravar evolução"}>
+          {gravando ? "Gravando…" : <span>Gravar<span className="max-ampla:hidden"> evolução</span></span>}
         </Botao>
       </footer>
 
@@ -209,6 +239,6 @@ export function EditorEvolucao({
           auto.salvarAgora();
         }}
       />
-    </section>
+    </MolduraEditor>
   );
 }

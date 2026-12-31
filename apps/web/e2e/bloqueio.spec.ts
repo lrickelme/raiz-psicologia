@@ -1,23 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { COOKIE_BLOQUEIO_PENDENTE, COOKIE_SESSAO } from "@raiz/shared";
 import { CREDENCIAL, URL_WEB } from "./ambiente";
-import { abrirEditor, cadastrarPaciente, entrar, rascunhoNoServidor, sql } from "./apoio";
+import { abrirEditor, bloquear, cadastrarPaciente, desbloquear, entrar, rascunhoNoServidor, registradoNoServidor, sql, tela } from "./apoio";
 
 const TEXTO = "TEXTO-CLINICO-DO-BLOQUEIO";
 const NOME = "Paciente do Bloqueio";
-
-const tela = (page: Page) => page.getByRole("heading", { name: "Tela bloqueada" });
-const bloquear = (page: Page) => page.getByRole("button", { name: "Bloquear agora" }).click();
-
-async function desbloquear(page: Page) {
-  await page.getByLabel("Senha").fill(CREDENCIAL.senha);
-  await page.getByRole("button", { name: "Desbloquear" }).click();
-  await expect(tela(page)).toHaveCount(0);
-}
-
-async function registradoNoServidor(page: Page) {
-  await expect.poll(async () => (await page.request.get("/api/v1/pacientes")).status()).toBe(423);
-}
 
 async function ocultarPor(page: Page, tempo: string) {
   const visibilidade = (estado: string) =>

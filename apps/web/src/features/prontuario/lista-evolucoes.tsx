@@ -113,7 +113,7 @@ function CartaoEvolucao({
             aria-expanded={aberta}
             aria-controls={textoId}
             onClick={() => setAberta((a) => !a)}
-            className="text-raiz-vinho hover:underline"
+            className="text-raiz-vinho hover:underline max-ampla:min-h-11"
           >
             {aberta ? "Ocultar texto" : "Ler evolução"}
           </button>
@@ -121,7 +121,7 @@ function CartaoEvolucao({
             <button
               type="button"
               onClick={() => onRetificar(evolucao.id)}
-              className="text-raiz-texto-secundario hover:text-raiz-vinho hover:underline"
+              className="text-raiz-texto-secundario hover:text-raiz-vinho hover:underline max-ampla:min-h-11"
             >
               Retificar
             </button>
@@ -130,7 +130,7 @@ function CartaoEvolucao({
             <button
               type="button"
               onClick={() => onHistorico(evolucao.id)}
-              className="text-raiz-texto-secundario hover:text-raiz-vinho hover:underline"
+              className="text-raiz-texto-secundario hover:text-raiz-vinho hover:underline max-ampla:min-h-11"
             >
               Histórico de versões
             </button>

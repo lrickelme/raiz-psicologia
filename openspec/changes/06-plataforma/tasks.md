@@ -56,13 +56,13 @@
 
 ## 5. Prontuário
 
-- [ ] 5.1 Lista de evoluções em tela estreita
-- [ ] 5.2 Editor em tela cheia abaixo de 768px, sem shell nem navegação inferior
-- [ ] 5.3 `textarea` ocupando o espaço acima do teclado, com indicador de rascunho salvo visível
-- [ ] 5.4 Recuperação de rascunho e fluxo de retificação em tela estreita
-- [ ] 5.5 Exportação do PDF a partir do celular
-- [ ] 5.6 Teste: rascunho sobrevive ao bloqueio por inatividade e à reautenticação
-- [ ] 5.7 Comparação visual em 390px e em 1280px
+- [x] 5.1 Lista de evoluções em tela estreita
+- [x] 5.2 Editor em tela cheia abaixo de 768px, sem shell nem navegação inferior
+- [x] 5.3 `textarea` ocupando o espaço acima do teclado, com indicador de rascunho salvo visível
+- [x] 5.4 Recuperação de rascunho e fluxo de retificação em tela estreita
+- [x] 5.5 Exportação do PDF a partir do celular
+- [x] 5.6 Teste: rascunho sobrevive ao bloqueio por inatividade e à reautenticação
+- [x] 5.7 Comparação visual em 390px e em 1280px
 
 ## 6. Financeiro e estudos
 
