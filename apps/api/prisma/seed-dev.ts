@@ -120,7 +120,8 @@ async function criarPaciente(dados: {
     data: {
       nome: dados.nome,
       valorConsultaPadrao: dados.valor,
-      telefone: dados.telefone,
+      // A coluna só aceita dígitos.
+      telefone: dados.telefone?.replace(/\D/g, ""),
       email: dados.email,
       nascimento: dados.nascimento ? new Date(`${dados.nascimento}T00:00:00Z`) : undefined,
       observacoes: dados.observacoes,

@@ -14,7 +14,8 @@
     "seed:dev": "prisma db seed && tsx prisma/seed-dev.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed:dev:evolucoes": "tsx prisma/seed-dev-evolucoes.ts"
+    "seed:dev:evolucoes": "tsx prisma/seed-dev-evolucoes.ts",
+    "seed:dev:massa": "tsx prisma/seed-dev-massa.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^10.0.1",

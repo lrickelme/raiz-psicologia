@@ -68,6 +68,11 @@ motivo (cifrado), cadeias de remarcação e um dia cheio na semana seguinte.
 em linha de TCC, a cada paciente existente, com datas retroativas e algumas
 retificações. Paciente que já tem quatro evoluções é pulado.
 
+`pnpm -F @raiz/api seed:dev:massa` acrescenta volume a todos os módulos, sem
+apagar o que já existe: 36 pacientes com um ano de agenda, evoluções,
+retificações, rascunhos, dispensas de cobrança, tópicos de estudo e lembretes. Roda
+uma vez só: se a massa já estiver no banco, não faz nada.
+
 Se já houver algum paciente no banco, o `seed:dev` não altera nada.
 `pnpm seed:dev --recriar` apaga **todos** os pacientes, atendimentos e
 evoluções antes de recarregar. A trilha de auditoria é somente-inserção e fica como está. Com
