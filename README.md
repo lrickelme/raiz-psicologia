@@ -100,6 +100,12 @@ criptografia e o piso de tempo do login dos testes vêm de `vitest.config.ts`.
 
 - **`RAIZ_CHAVE_CRIPTOGRAFIA não definida`** ao subir a API: falta a chave em
   `apps/api/.env`.
+- **`RAIZ_CHAVE_CRIPTOGRAFIA não decifra nenhum dos … valores`** ao subir a API: a
+  chave em `apps/api/.env` não é a que gravou esses dados. Recupere a original; não
+  gere outra.
+- **"[Conteúdo ilegível: …]" no lugar de um texto:** aquela linha não pôde ser
+  decifrada. O log da API traz o campo e o id. O dado original continua no banco e
+  pode ser recuperado de um backup.
 - **Login não mantém a sessão no Safari:** o cookie sai com `Secure`. Chrome e
   Firefox aceitam isso em `http://localhost`, o Safari não. Use outro navegador
   ou HTTPS local.

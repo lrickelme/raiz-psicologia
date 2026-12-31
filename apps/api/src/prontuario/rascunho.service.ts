@@ -1,6 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
-import type { ChaveRascunho, RascunhoDados, RascunhoEvolucao, RascunhoSalvo } from "@raiz/shared";
+import {
+  ehIlegivel,
+  type ChaveRascunho,
+  type RascunhoDados,
+  type RascunhoEvolucao,
+  type RascunhoSalvo,
+} from "@raiz/shared";
 import { PrismaService } from "../prisma/prisma.service";
 import { ProntuarioService } from "./prontuario.service";
 
@@ -34,6 +40,8 @@ export class RascunhoService {
    * não aceita `null` na chave composta, e o rascunho avulso tem
    * `atendimentoId` nulo. A unicidade do banco (`NULLS NOT DISTINCT`) decide
    * a corrida entre dois primeiros salvamentos; o perdedor tenta de novo.
+   *
+   * Rascunho ilegível não é sobrescrito: precisa ser descartado antes.
    */
   async salvar({ texto, ...chave }: RascunhoDados): Promise<RascunhoSalvo> {
     await this.prontuario.validarDestino(chave);
@@ -42,7 +50,16 @@ export class RascunhoService {
 
     for (let tentativa = 0; ; tentativa++) {
       try {
-        const existente = await this.prisma.rascunhoEvolucao.findFirst({ where, select });
+        const existente = await this.prisma.rascunhoEvolucao.findFirst({
+          where,
+          select: { id: true, texto: true },
+        });
+        if (ehIlegivel(existente?.texto)) {
+          throw new ConflictException({
+            error: "Rascunho ilegível",
+            message: "Há um rascunho que não pode ser lido; descarte-o antes de salvar outro",
+          });
+        }
         const salvo = existente
           ? await this.prisma.rascunhoEvolucao.update({
               where: { id: existente.id },

@@ -1,6 +1,6 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import type { Lembrete as LembreteDoBanco } from "@prisma/client";
-import type { Lembrete, LembreteDados } from "@raiz/shared";
+import { ehIlegivel, type Lembrete, type LembreteDados } from "@raiz/shared";
 import { LembreteRepository } from "./lembrete.repository";
 
 function lembreteParaApi(lembrete: LembreteDoBanco): Lembrete {
@@ -36,7 +36,14 @@ export class LembreteService {
     return lembreteParaApi(await this.repositorio.criar(texto));
   }
 
+  /** Lembrete ilegível só pode ser excluído: editar apagaria um dado talvez recuperável. */
   async alterar(id: string, { texto }: LembreteDados): Promise<Lembrete> {
+    if (ehIlegivel((await this.existente(id)).texto)) {
+      throw new ConflictException({
+        error: "Lembrete ilegível",
+        message: "Este lembrete não pode ser lido e, por isso, não pode ser editado",
+      });
+    }
     await this.repositorio.alterarTexto(id, texto);
     return this.existente(id);
   }

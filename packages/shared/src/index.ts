@@ -7,3 +7,4 @@ export * from "./telefone";
 export * from "./financeiro";
 export * from "./estudos";
 export * from "./lembrete";
+export * from "./ilegivel";

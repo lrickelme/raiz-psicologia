@@ -7,7 +7,9 @@ import {
 import { PrismaClient } from "@prisma/client";
 import { CAMPOS_CRIPTOGRAFADOS } from "../comum/criptografia/campos";
 import { carregarChave } from "../comum/criptografia/cifra";
+import { conferirChave } from "../comum/criptografia/conferir-chave";
 import { criptografiaDeColuna } from "../comum/criptografia/extensao";
+import { registrarIlegiveis } from "../comum/criptografia/ilegiveis";
 import { auditarLeituraDeEvolucao } from "../comum/criptografia/leitura-auditada";
 
 @Injectable()
@@ -26,12 +28,14 @@ export class PrismaService
         CAMPOS_CRIPTOGRAFADOS,
         carregarChave(),
         auditarLeituraDeEvolucao(this),
+        registrarIlegiveis,
       ),
     ) as this;
   }
 
   async onModuleInit() {
     await this.$connect();
+    await conferirChave(this, carregarChave());
   }
 
   async onModuleDestroy() {

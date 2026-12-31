@@ -1,6 +1,6 @@
 "use client";
 
-import { TEXTO_EVOLUCAO_MAX, type Evolucao } from "@raiz/shared";
+import { ehIlegivel, TEXTO_EVOLUCAO_MAX, type Evolucao } from "@raiz/shared";
 import { useId, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { ErroApi } from "@/lib/api-cliente";
@@ -17,14 +17,16 @@ type PainelRetificacaoProps = {
 /**
  * Corrigir não edita: cria versão nova e preserva a atual, que passa a
  * constar como retificada (spec prontuario, "Retificação versionada"). A
- * versão vigente fica visível ao lado durante a escrita.
+ * versão vigente fica visível ao lado durante a escrita. Se ela está ilegível, o
+ * campo abre vazio: não há texto a corrigir, só a reescrever.
  */
 export function PainelRetificacao({ evolucao, onRetificada, onCancelar }: PainelRetificacaoProps) {
   const campoId = useId();
-  const [texto, setTexto] = useState(evolucao.texto);
+  const inicial = ehIlegivel(evolucao.texto) ? "" : evolucao.texto;
+  const [texto, setTexto] = useState(inicial);
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const alterado = texto !== evolucao.texto;
+  const alterado = texto !== inicial;
   const sessao = useSessaoDoEditor(alterado);
 
   async function gravar() {

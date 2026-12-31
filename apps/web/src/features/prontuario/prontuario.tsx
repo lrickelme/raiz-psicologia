@@ -1,6 +1,6 @@
 "use client";
 
-import type { Evolucao, RascunhoEvolucao } from "@raiz/shared";
+import { ehIlegivel, type Evolucao, type RascunhoEvolucao } from "@raiz/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Botao } from "@/components/ui/botao";
@@ -74,6 +74,8 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
   }
 
   const pendente = rascunho.data;
+  // Escrever por cima apagaria um texto talvez recuperável: antes, o descarte.
+  const rascunhoIlegivel = ehIlegivel(pendente?.texto);
   const total = evolucoes.data?.length ?? 0;
 
   return (
@@ -89,7 +91,7 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
             </span>
           )}
         </div>
-        {ativo && edicao === null && (
+        {ativo && edicao === null && !rascunhoIlegivel && (
           <Botao onClick={() => setEdicao({ tipo: "nova", rascunho: pendente ?? null })}>
             {pendente ? "Continuar evolução" : "Nova evolução"}
           </Botao>
@@ -109,17 +111,22 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
           className="flex flex-wrap items-center justify-between gap-3 rounded-raiz-campo border border-raiz-ambar/50 bg-raiz-ambar-suave px-3.5 py-3"
         >
           <p className="text-raiz-corpo-sm text-raiz-ambar-escuro">
-            <span className="font-semibold">Há um rascunho não gravado</span>
+            <span className="font-semibold">
+              {rascunhoIlegivel ? "Há um rascunho que não pode ser lido" : "Há um rascunho não gravado"}
+            </span>
             {atendimento ? ` para o atendimento de ${quando(atendimento.inicio)}` : ""}, salvo em{" "}
             {quando(pendente.atualizadoEm)}.
+            {rascunhoIlegivel && " Para escrever uma nova evolução aqui, descarte-o antes."}
           </p>
           <div className="flex gap-2">
             <Botao variante="secundario" onClick={descartar}>
               Descartar
             </Botao>
-            <Botao onClick={() => setEdicao({ tipo: "nova", rascunho: pendente })}>
-              Retomar rascunho
-            </Botao>
+            {!rascunhoIlegivel && (
+              <Botao onClick={() => setEdicao({ tipo: "nova", rascunho: pendente })}>
+                Retomar rascunho
+              </Botao>
+            )}
           </div>
         </div>
       )}

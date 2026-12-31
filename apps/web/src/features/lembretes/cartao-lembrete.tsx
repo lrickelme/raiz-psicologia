@@ -1,6 +1,6 @@
 "use client";
 
-import { dataLocal, hojeLocal, type Lembrete } from "@raiz/shared";
+import { dataLocal, ehIlegivel, hojeLocal, type Lembrete } from "@raiz/shared";
 import { useRef, useState, type ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { formatarData } from "@/lib/formatar";
@@ -41,6 +41,7 @@ export function CartaoLembrete({ lembrete, onAnunciar, onExcluido }: CartaoLembr
 
   const { id, texto, fixadoEm, criadoEm } = lembrete;
   const fixado = fixadoEm !== null;
+  const ilegivel = ehIlegivel(texto);
   const resumo = resumir(texto);
   const erro = alterar.error ?? fixar.error ?? excluir.error;
 
@@ -97,7 +98,7 @@ export function CartaoLembrete({ lembrete, onAnunciar, onExcluido }: CartaoLembr
       )}
 
       {rascunho === null ? (
-        <p className="text-raiz-corpo leading-normal wrap-anywhere whitespace-pre-line">{texto}</p>
+        <p className={`text-raiz-corpo leading-normal wrap-anywhere whitespace-pre-line ${ilegivel ? "italic" : ""}`}>{texto}</p>
       ) : (
         <CampoLembrete
           rotulo={`Editar “${resumo}”`}
@@ -126,9 +127,12 @@ export function CartaoLembrete({ lembrete, onAnunciar, onExcluido }: CartaoLembr
               <Acao onClick={alternarFixado} aria-label={`${fixado ? "Desafixar" : "Fixar"} “${resumo}”`}>
                 {fixado ? "Desafixar" : "Fixar"}
               </Acao>
-              <Acao ref={botaoEditar} onClick={() => setRascunho(texto)} aria-label={`Editar “${resumo}”`}>
-                Editar
-              </Acao>
+              {/* Editar gravaria por cima de um texto que ainda pode ser recuperado. */}
+              {!ilegivel && (
+                <Acao ref={botaoEditar} onClick={() => setRascunho(texto)} aria-label={`Editar “${resumo}”`}>
+                  Editar
+                </Acao>
+              )}
               <Acao
                 aria-label={`Excluir “${resumo}”`}
                 onClick={(evento) => {

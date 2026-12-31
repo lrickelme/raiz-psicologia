@@ -1,4 +1,6 @@
+import { UnprocessableEntityException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { CONTEUDO_ILEGIVEL, ehIlegivel } from "@raiz/shared";
 import type { CamposCriptografados } from "./campos";
 import { cifrar, decifrar } from "./cifra";
 
@@ -37,6 +39,12 @@ export type Decifrado = { modelo: Prisma.ModelName; registro: Registro };
  */
 export type AoDecifrar = (decifrados: Decifrado[]) => Promise<void>;
 
+/** Campo que não pôde ser decifrado e saiu com o marcador de ilegível. */
+export type Falha = Decifrado & { campo: string };
+
+/** Chamado quando a operação encontrou campo ilegível; só para deixar rastro. */
+export type AoFalhar = (falhas: Falha[]) => void;
+
 function ehRegistro(valor: unknown): valor is Registro {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
@@ -53,14 +61,28 @@ function ehRegistro(valor: unknown): valor is Registro {
  *   nunca bater, e o erro silencioso seria pior que o explícito.
  * SQL cru (`$queryRaw`) também passa por fora; é o que os testes usam para
  * provar que a coluna está ilegível.
+ *
+ * Valor que não decifra não derruba a consulta: o campo sai com
+ * `CONTEUDO_ILEGIVEL`, que por sua vez é recusado na escrita (spec criptografia).
  */
 export function criptografiaDeColuna(
   campos: CamposCriptografados,
   chave: Buffer,
   aoDecifrar?: AoDecifrar,
+  aoFalhar?: AoFalhar,
 ) {
   const cifrados = (modelo: string) =>
     campos[modelo as Prisma.ModelName] ?? [];
+
+  function cifrarValor(valor: string, contexto: string): string {
+    if (ehIlegivel(valor)) {
+      throw new UnprocessableEntityException({
+        error: "Conteúdo ilegível",
+        message: "O aviso de conteúdo ilegível não pode ser gravado no lugar do texto",
+      });
+    }
+    return cifrar(valor, chave, contexto);
+  }
 
   function cifrarDados(modelo: string, dados: unknown): unknown {
     if (Array.isArray(dados)) return dados.map((item) => cifrarDados(modelo, item));
@@ -71,9 +93,9 @@ export function criptografiaDeColuna(
       const valor = saida[campo];
       const contexto = `${modelo}.${campo}`;
       if (typeof valor === "string") {
-        saida[campo] = cifrar(valor, chave, contexto);
+        saida[campo] = cifrarValor(valor, contexto);
       } else if (ehRegistro(valor) && typeof valor.set === "string") {
-        saida[campo] = { set: cifrar(valor.set, chave, contexto) };
+        saida[campo] = { set: cifrarValor(valor.set, contexto) };
       }
     }
     recusarEscritaAninhada(modelo, saida);
@@ -101,23 +123,33 @@ export function criptografiaDeColuna(
     }
   }
 
-  function decifrarResultado(modelo: string, valor: unknown, decifrados: Decifrado[]): void {
+  function decifrarResultado(
+    modelo: string,
+    valor: unknown,
+    decifrados: Decifrado[],
+    falhas: Falha[],
+  ): void {
     if (Array.isArray(valor)) {
-      valor.forEach((item) => decifrarResultado(modelo, item, decifrados));
+      valor.forEach((item) => decifrarResultado(modelo, item, decifrados, falhas));
       return;
     }
     if (!ehRegistro(valor)) return;
 
     let decifrou = false;
     for (const campo of cifrados(modelo)) {
-      if (typeof valor[campo] === "string") {
-        valor[campo] = decifrar(valor[campo], chave, `${modelo}.${campo}`);
+      const cifrado = valor[campo];
+      if (typeof cifrado !== "string") continue;
+      try {
+        valor[campo] = decifrar(cifrado, chave, `${modelo}.${campo}`);
         decifrou = true;
+      } catch {
+        valor[campo] = CONTEUDO_ILEGIVEL;
+        falhas.push({ modelo: modelo as Prisma.ModelName, registro: valor, campo });
       }
     }
     if (decifrou) decifrados.push({ modelo: modelo as Prisma.ModelName, registro: valor });
     for (const [campo, destino] of RELACOES.get(modelo) ?? []) {
-      if (campo in valor) decifrarResultado(destino, valor[campo], decifrados);
+      if (campo in valor) decifrarResultado(destino, valor[campo], decifrados, falhas);
     }
   }
 
@@ -146,7 +178,9 @@ export function criptografiaDeColuna(
 
           const resultado = await query(entrada);
           const decifrados: Decifrado[] = [];
-          decifrarResultado(model, resultado, decifrados);
+          const falhas: Falha[] = [];
+          decifrarResultado(model, resultado, decifrados, falhas);
+          if (falhas.length) aoFalhar?.(falhas);
           if (decifrados.length && aoDecifrar) await aoDecifrar(decifrados);
           return resultado;
         },
