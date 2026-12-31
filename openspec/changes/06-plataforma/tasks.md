@@ -87,8 +87,8 @@
 
 ## 8. Fechamento
 
-- [ ] 8.1 Conferir cada cenário das cinco delta specs em 390px e em 1280px, por subagente que não participou da implementação, com relatório em `verificacao.md`
+- [x] 8.1 Conferir cada cenário das cinco delta specs em 390px e em 1280px, por subagente que não participou da implementação, com relatório em `verificacao.md`
 - [ ] 8.2 Percorrer os fluxos principais no iPhone real, com o aplicativo instalado
-- [ ] 8.3 `pnpm -r test`, `pnpm -r build` e a suíte e2e
-- [ ] 8.4 Atualizar o `project.md`: a regra "Desktop primeiro nas changes 01 a 05" deixa de valer
-- [ ] 8.5 `openspec validate 06-plataforma --strict`
+- [x] 8.3 `pnpm -r test`, `pnpm -r build` e a suíte e2e
+- [x] 8.4 Atualizar o `project.md`: a regra "Desktop primeiro nas changes 01 a 05" deixa de valer
+- [x] 8.5 `openspec validate 06-plataforma --strict`

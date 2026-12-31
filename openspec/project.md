@@ -121,11 +121,17 @@ JSX é erro de revisão.
 - Server Components para o shell e carregamento inicial. Módulos interativos
   (agenda, formulários) são Client Components com TanStack Query. Não force RSC
   em tela que o usuário manipula o tempo todo.
-- Desktop primeiro nas changes 01 a 05. A adaptação para celular e a instalação
-  como PWA vêm na change 06. Sabendo disso, evite decisões que travem a adaptação:
-  sem largura fixa em pixel no shell, sem ação essencial escondida atrás de
-  `hover`. São restrições baratas agora e caras de desfazer depois.
-- Lista cuja apresentação vai mudar na change 06 sai de um componente único, com
+- Toda tela nasce para as duas larguras: celular a partir de 320px e desktop, com
+  a quebra em 768px (`ampla:`). Diferença de forma se resolve em CSS sempre que
+  der; `useAmpla` só quando o comportamento muda.
+- Alvo de toque tem pelo menos 44×44 px (variante `toque:`, que cobre tela
+  estreita e ponteiro grosso), e `e2e/toque.spec.ts` mede isso: tela, modal ou
+  menu novo entra lá. Nenhuma ação ou informação essencial depende de `hover`, e
+  toda operação de arrastar tem caminho equivalente sem arrastar.
+- O app é instalável, mas não funciona offline: o service worker guarda só a
+  página `/offline`, com os estáticos e ícones que ela usa. Dado de paciente não entra em cache nem em armazenamento do
+  navegador.
+- Lista que muda de apresentação conforme a largura sai de um componente único, com
   os dados separados da forma de exibir, para que trocar linhas por cards seja
   mudança local. Marcação semântica vem primeiro: dado tabular — numérico,
   comparado por coluna — usa `<table>` com `<th scope>`, porque leitor de tela
