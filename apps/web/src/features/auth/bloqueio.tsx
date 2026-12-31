@@ -19,6 +19,7 @@ import { TelaBloqueio } from "./tela-bloqueio";
 const INATIVIDADE_MS = 30 * 60 * 1000;
 const AVISO_MS = 2 * 60 * 1000;
 const SEGUNDO_PLANO_MS = 8 * 60 * 60 * 1000;
+const REGISTRO_MS = 5000;
 const INTERACOES = ["pointerdown", "keydown", "wheel", "touchmove", "scroll"] as const;
 
 function formatar(ms: number): string {
@@ -111,9 +112,12 @@ export function Bloqueio({ email, children }: { email: string; children: ReactNo
     };
     const calar = ouvirAbas((aviso) => aviso === "desbloqueada" && voltar());
     window.addEventListener("online", registrarPendente);
+    // Rede instável falha sem o navegador avisar que caiu nem que voltou.
+    const insistir = window.setInterval(registrarPendente, REGISTRO_MS);
     return () => {
       calar();
       window.removeEventListener("online", registrarPendente);
+      window.clearInterval(insistir);
     };
   }, [bloqueado, router]);
 

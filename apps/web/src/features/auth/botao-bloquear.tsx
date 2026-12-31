@@ -2,14 +2,17 @@
 
 import { bloquear } from "@/lib/bloqueio";
 
-export function BotaoBloquear() {
+const NO_SHELL =
+  "ml-auto text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-raiz-areia ampla:size-[34px]";
+
+export function BotaoBloquear({ className = NO_SHELL }: { className?: string }) {
   return (
     <button
       type="button"
       aria-label="Bloquear agora"
       title="Bloquear agora"
       onClick={() => void bloquear()}
-      className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-raiz-campo text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-areia ampla:size-[34px]"
+      className={`flex size-11 shrink-0 items-center justify-center rounded-raiz-campo focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
     >
       <svg
         width={18}

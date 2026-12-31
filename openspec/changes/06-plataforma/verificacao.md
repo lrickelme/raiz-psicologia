@@ -5,7 +5,7 @@ abaixo é o relatório dele, sem mudança de veredito; só a nota de limpeza sai
 roteiros foram temporários e não ficaram no repositório.
 
 Pendentes de iPhone real, com o aplicativo instalado por HTTPS: tasks 2.7 e 8.2.
-Nenhuma divergência abaixo estava corrigida quando este relatório foi registrado.
+O relatório descreve o sistema antes das correções listadas no fim deste arquivo.
 
 
 **Corresponde 54 · Diverge 2 · Parcial 5 · Não verificável aqui 3 · Total 64**
@@ -209,3 +209,31 @@ Nenhuma divergência abaixo estava corrigida quando este relatório foi registra
 7. **Dado antigo sob título novo (leitura de código).** O financeiro mantém os números do período anterior enquanto a consulta nova espera (`keepPreviousData`, em `features/financeiro/consultas.ts`). Sem rede, isso pode durar até a conexão voltar. Não conferi os valores na tela.
 8. **Histórico de estudos em 320px:** o título invade a área da label até com uma palavra comum ("Neuropsicopedagogia").
 9. **Com um modal aberto, "Bloquear agora" fica inacessível** nas duas larguras até fechá-lo.
+
+---
+
+## Correções depois do relatório
+
+Feitas em 31/12/2026 por quem implementou a change, com teste permanente. O
+subagente não refez a conferência.
+
+| Item | O que mudou | Teste |
+|---|---|---|
+| D1 | "Tentar agora" tem 44px de altura. | `toque.spec.ts`, editor com falha ao salvar |
+| D2 a | O editor em tela cheia tem o botão "Bloquear agora"; o texto volta ao desbloquear. | `bloqueio.spec.ts`, evolução e retificação em 390px |
+| D2 b | O bloqueio remove o elemento de medição do recharts. | `bloqueio.spec.ts`, depois do financeiro |
+| P1 | Spec ajustada: o conteúdo ocupa a largura ao lado da sidebar. Não há largura máxima. | Cenário "Shell em tela ampla" |
+| P2 | URL longa quebra em lembrete, quadro e histórico de estudos. | `plataforma.spec.ts`, em 320, 768 e 1280px |
+| P3 | Toda leitura que falha em agenda, financeiro, estudos, lembretes e prontuário oferece "Tentar de novo". No prontuário não há teste próprio. | `plataforma.spec.ts`, quatro telas |
+| P4 | Spec ajustada: o script gera as capturas por largura, e a revisão é humana. | Cenário "Comparação visual" |
+| P5 | O cartão concluído mostra a prioridade. | `plataforma.spec.ts` |
+| Fora dos cenários, 1 | A página "Sem conexão" verifica a rede a cada 5 s e só então recarrega. | `plataforma.spec.ts`, sem rede |
+| Fora dos cenários, 2 | O bloqueio pendente é reenviado a cada 5 s até o servidor registrar. | `bloqueio.spec.ts` |
+| Fora dos cenários, 4 (quadro) e 8 | Títulos longos quebram; em tela estreita a label fica abaixo do título. | `plataforma.spec.ts` |
+
+Continuam em aberto, fora dos cenários: 3 (bloquear volta a agenda para hoje e
+esvazia formulário não salvo), 4 (a tabela do financeiro rola dentro do próprio
+contêiner entre 768 e 1024px), 5 (o termo buscado aparece no HTML da tela
+bloqueada, vindo da URL), 6 (cor da barra de status no editor, a conferir no
+iPhone), 7 (números do período anterior enquanto o novo carrega) e 9 (com um modal
+aberto, é preciso fechá-lo para bloquear).

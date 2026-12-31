@@ -43,7 +43,7 @@ export function Financeiro({ hoje }: { hoje: DataLocal }) {
       />
       <AreaConteudo>
         {receita.error ? (
-          <Falha mensagem={receita.error.message} />
+          <Falha consulta={receita} />
         ) : receita.data && linhas ? (
           <CartoesReceita receita={receita.data} semAtendimentos={!linhas.length} />
         ) : (
@@ -53,13 +53,13 @@ export function Financeiro({ hoje }: { hoje: DataLocal }) {
         <div className="grid gap-3.5 ampla:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <GraficoMensal
             serie={mensal.data}
-            erro={mensal.error}
+            falha={mensal.error && <Falha consulta={mensal} />}
             filtroAtivo={filtroAtivo}
             mesesFiltrados={mesesDoPeriodo(periodo)}
           />
           <Painel titulo="Maiores receitas do período">
             {porPaciente.error ? (
-              <Falha mensagem={porPaciente.error.message} />
+              <Falha consulta={porPaciente} />
             ) : linhas ? (
               <GraficoPorPaciente linhas={linhas} />
             ) : (
@@ -79,7 +79,7 @@ export function Financeiro({ hoje }: { hoje: DataLocal }) {
           }
         >
           {porPaciente.error ? (
-            <Falha mensagem={porPaciente.error.message} />
+            <Falha consulta={porPaciente} />
           ) : linhas ? (
             // Chave por período: a paginação volta à primeira página a cada filtro.
             <ListaPorPaciente key={`${de}-${ate}`} linhas={linhas} />

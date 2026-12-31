@@ -1,5 +1,6 @@
 "use client";
 
+import { BotaoRepetir } from "@/components/ui/botao-repetir";
 import { horaLocal, type EvolucaoListada } from "@raiz/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -95,9 +96,12 @@ function CartaoEvolucao({
               <p className="text-raiz-corpo-sm text-raiz-texto-terciario">Abrindo…</p>
             )}
             {texto.isError && (
-              <p role="alert" className="text-raiz-corpo-sm font-semibold text-raiz-vinho">
-                {texto.error.message}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-3 text-raiz-corpo-sm text-raiz-vinho">
+                <p role="alert" className="font-semibold">
+                  {texto.error.message}
+                </p>
+                <BotaoRepetir consulta={texto} />
+              </div>
             )}
             {texto.data && (
               <p className="text-raiz-corpo leading-[1.6] whitespace-pre-wrap text-raiz-texto-secundario">

@@ -58,7 +58,7 @@ function Conteudo() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: chaveEstudos }),
   });
 
-  if (labels.error) return <Falha mensagem={labels.error.message} />;
+  if (labels.error) return <Falha consulta={labels} />;
   if (!labels.data) return <Carregando />;
   const lista = labels.data;
 

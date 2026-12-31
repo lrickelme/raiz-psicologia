@@ -191,7 +191,7 @@ export function EditorEvolucao({
             <button
               type="button"
               onClick={auto.salvarAgora}
-              className="ml-2 font-semibold underline hover:text-raiz-vinho-escuro"
+              className="ml-2 font-semibold underline hover:text-raiz-vinho-escuro toque:min-h-11 toque:min-w-11"
             >
               Tentar agora
             </button>

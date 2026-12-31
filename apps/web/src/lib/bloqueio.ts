@@ -8,6 +8,7 @@ import { COOKIE_BLOQUEIO_PENDENTE } from "@raiz/shared";
 
 /** Tempo dado aos editores para o rascunho chegar ao servidor antes do bloqueio. */
 const ESPERA_RASCUNHO_MS = 3000;
+const ESPERA_REGISTRO_MS = 10_000;
 const UMA_SEMANA_S = 7 * 24 * 60 * 60;
 
 type AntesDeBloquear = () => Promise<unknown>;
@@ -39,11 +40,16 @@ function mudar(valor: boolean) {
   assinantes.forEach((aoMudar) => aoMudar());
 }
 
-/** O Next deixa no HTML, em `<script>`, os dados com que o servidor montou a tela. */
+/**
+ * O que fica no documento fora da árvore do React: os `<script>` com os dados
+ * com que o servidor montou a tela, e o texto que o recharts mede, em um
+ * elemento próprio no fim do `body`.
+ */
 function apagarDadosDoHtml() {
   document.querySelectorAll("script:not([src])").forEach((script) => {
     if (script.textContent?.includes("__next_f")) script.remove();
   });
+  document.getElementById("recharts_measurement_span")?.remove();
 }
 
 function pendencia(existe: boolean) {
@@ -56,14 +62,20 @@ const haPendencia = () => document.cookie.includes(`${COOKIE_BLOQUEIO_PENDENTE}=
  * Registra o bloqueio no servidor. Sem rede, a pendência fica em cookie: se a
  * página for recarregada, o proxy o registra antes de entregar qualquer tela.
  */
-export async function registrarPendente(): Promise<void> {
-  if (!haPendencia()) return;
+export function registrarPendente(): Promise<void> {
+  if (!haPendencia()) return Promise.resolve();
+  return (registro ??= registrar().finally(() => (registro = null)));
+}
+
+let registro: Promise<void> | null = null;
+
+async function registrar(): Promise<void> {
   try {
-    const resposta = await fetch("/api/v1/auth/bloquear", { method: "POST" });
+    const resposta = await fetch("/api/v1/auth/bloquear", { method: "POST", signal: AbortSignal.timeout(ESPERA_REGISTRO_MS) });
     // 401: a sessão já não existe, e não há o que bloquear.
     if (resposta.ok || resposta.status === 401) pendencia(false);
   } catch {
-    // sem conexão; `online` tenta de novo
+    // a tela de bloqueio tenta de novo
   }
 }
 

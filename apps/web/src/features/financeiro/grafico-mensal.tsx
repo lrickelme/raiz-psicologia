@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { ReceitaMensal } from "@raiz/shared";
 import {
   Bar,
@@ -14,7 +15,7 @@ import {
 import { formatarDinheiro } from "@/lib/formatar";
 import { useCoresGrafico } from "./cores";
 import { ehZero } from "./dinheiro";
-import { Carregando, Falha, Painel, Vazio } from "./painel";
+import { Carregando, Painel, Vazio } from "./painel";
 import { rotuloMesCurto, rotuloMesLongo } from "./periodo";
 
 /** Só para os ticks do eixo, que são da escala e não valores da API. */
@@ -34,12 +35,12 @@ type Ponto = { mes: string; realizada: string; altura: number };
  */
 export function GraficoMensal({
   serie,
-  erro,
+  falha,
   filtroAtivo,
   mesesFiltrados,
 }: {
   serie: ReceitaMensal[] | undefined;
-  erro: Error | null;
+  falha: ReactNode;
   filtroAtivo: boolean;
   mesesFiltrados: { primeiro: string; ultimo: string };
 }) {
@@ -70,8 +71,8 @@ export function GraficoMensal({
           {naFaixa.length && !vazio ? "; a faixa marca os meses do período filtrado." : "."}
         </p>
       )}
-      {erro ? (
-        <Falha mensagem={erro.message} />
+      {falha ? (
+        falha
       ) : vazio ? (
         <Vazio>Nenhuma receita realizada nos últimos 12 meses.</Vazio>
       ) : !serie || !cores ? (

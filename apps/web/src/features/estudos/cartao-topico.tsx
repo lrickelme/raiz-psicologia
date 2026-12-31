@@ -91,7 +91,12 @@ export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
       >
         {caixa}
         <div className="min-w-0 flex-1">
-          <p className="text-raiz-corpo-sm text-raiz-texto-terciario line-through">{topico.titulo}</p>
+          {topico.label && (
+            <p className="mb-1">
+              <PillLabel label={topico.label} />
+            </p>
+          )}
+          <p className="text-raiz-corpo-sm wrap-anywhere text-raiz-texto-terciario line-through">{topico.titulo}</p>
           {topico.concluidoEm && (
             <p className="mt-0.5 font-raiz-mono text-[10px] text-raiz-texto-terciario">
               concluído {formatarDiaMes(topico.concluidoEm)}
@@ -116,9 +121,9 @@ export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
           {caixa}
         </div>
       </div>
-      <h3 className="mb-[5px] text-raiz-corpo leading-[1.3] font-semibold text-raiz-marrom">{topico.titulo}</h3>
+      <h3 className="mb-[5px] text-raiz-corpo leading-[1.3] wrap-anywhere font-semibold text-raiz-marrom">{topico.titulo}</h3>
       {topico.descricao && (
-        <p className="text-raiz-meta leading-[1.45] whitespace-pre-line text-raiz-texto-terciario">
+        <p className="text-raiz-meta leading-[1.45] wrap-anywhere whitespace-pre-line text-raiz-texto-terciario">
           {topico.descricao}
         </p>
       )}

@@ -34,7 +34,7 @@ export function ModalTopico({ edicao, onFechar }: Props) {
  */
 function ComLabels({ topico, onFechar }: { topico?: Topico; onFechar: () => void }) {
   const labels = useLabels();
-  if (labels.error) return <Falha mensagem={labels.error.message} />;
+  if (labels.error) return <Falha consulta={labels} />;
   if (!labels.data) return <Carregando />;
   return <Formulario key={topico?.id ?? "novo"} topico={topico} labels={labels.data} onFechar={onFechar} />;
 }

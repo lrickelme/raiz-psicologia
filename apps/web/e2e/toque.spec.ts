@@ -163,6 +163,13 @@ test.describe("alvos de 44px", () => {
     await editor.fill("Um rascunho.");
     await page.getByText(/Rascunho salvo às/).waitFor();
     await medir(page, "editor de evolução");
+    await page.route("**/prontuario/rascunho*", (r) => (r.request().method() === "PUT" ? r.fulfill({ status: 500, body: "" }) : r.continue()));
+    await editor.fill("Um rascunho que não salva.");
+    await page.getByRole("button", { name: "Tentar agora" }).waitFor({ timeout: 20_000 });
+    await medir(page, "editor com falha ao salvar");
+    await page.unroute("**/prontuario/rascunho*");
+    await page.getByRole("button", { name: "Tentar agora" }).click();
+    await page.getByText(/Rascunho salvo às/).waitFor();
     await page.getByRole("button", { name: "Fechar e continuar depois" }).click();
     await page.getByRole("button", { name: "Retomar rascunho" }).waitFor();
     await page.getByRole("button", { name: "Ler evolução" }).click();
@@ -307,6 +314,7 @@ test("teclado de cada campo, em todos os formulários, sem zoom ao focar", async
   expect.soft((await campos())[0], "lembrete").toBe("textarea/done");
   await page.goto("/estudos");
   await page.getByRole("button", { name: "+ Novo tópico" }).click();
+  await page.getByLabel("Título").waitFor();
   expect.soft(await campos(), "tópico").toEqual(["text", "textarea", "select-one"]);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Gerenciar labels" }).click();

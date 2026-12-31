@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { BotaoRepetir } from "@/components/ui/botao-repetir";
 import { Modal } from "@/components/ui/modal";
 import { buscarHistorico, chaves, SEM_REFAZER } from "./consultas";
 import { quando } from "./formatar";
@@ -19,9 +20,12 @@ export function ModalHistorico({ id, onFechar }: { id: string | null; onFechar: 
     <Modal aberto={id !== null} titulo="Histórico de versões" onFechar={onFechar} largo>
       {historico.isPending && <p>Carregando…</p>}
       {historico.isError && (
-        <p role="alert" className="font-semibold text-raiz-vinho">
-          {historico.error.message}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 text-raiz-corpo-sm text-raiz-vinho">
+          <p role="alert" className="font-semibold">
+            {historico.error.message}
+          </p>
+          <BotaoRepetir consulta={historico} />
+        </div>
       )}
       <ol className="flex flex-col gap-3 ampla:max-h-[70vh] ampla:overflow-y-auto">
         {versoes.map((versao, i) => (

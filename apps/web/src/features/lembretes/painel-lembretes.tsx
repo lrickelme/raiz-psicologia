@@ -80,7 +80,7 @@ export function PainelLembretes({ recolhidoInicial }: PainelLembretesProps) {
         </p>
       )}
       {lembretes.error ? (
-        <Falha mensagem={lembretes.error.message} />
+        <Falha consulta={lembretes} />
       ) : !lembretes.data ? (
         <Carregando />
       ) : lembretes.data.length === 0 ? (

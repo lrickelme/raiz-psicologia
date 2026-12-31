@@ -49,7 +49,7 @@ export function HistoricoConcluidos({ pagina }: { pagina: number }) {
         )}
         <Card>
           {historico.error ? (
-            <Falha mensagem={historico.error.message} />
+            <Falha consulta={historico} />
           ) : !dados ? (
             <Carregando />
           ) : dados.itens.length ? (
@@ -60,15 +60,17 @@ export function HistoricoConcluidos({ pagina }: { pagina: number }) {
                     <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-raiz-musgo text-[12px] text-raiz-sobre-pill">
                       ✓
                     </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-raiz-corpo font-semibold text-raiz-marrom">{topico.titulo}</p>
-                      {topico.concluidoEm && (
-                        <p className="mt-0.5 font-raiz-mono text-raiz-legenda text-raiz-texto-terciario">
-                          concluído {formatarData(topico.concluidoEm)}
-                        </p>
-                      )}
+                    <div className="min-w-0 flex-1 ampla:flex ampla:items-center ampla:justify-between ampla:gap-3">
+                      <div className="min-w-0">
+                        <p className="text-raiz-corpo font-semibold wrap-anywhere text-raiz-marrom">{topico.titulo}</p>
+                        {topico.concluidoEm && (
+                          <p className="mt-0.5 font-raiz-mono text-raiz-legenda text-raiz-texto-terciario">
+                            concluído {formatarData(topico.concluidoEm)}
+                          </p>
+                        )}
+                      </div>
+                      {topico.label && <PillLabel label={topico.label} />}
                     </div>
-                    {topico.label && <PillLabel label={topico.label} />}
                     <MenuAcoes
                       rotulo={`Ações de “${topico.titulo}”`}
                       grupos={[

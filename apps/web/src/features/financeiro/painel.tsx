@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BotaoRepetir, type Consulta } from "@/components/ui/botao-repetir";
 import { Card } from "@/components/ui/card";
 
 /** Card de painel com o estado vazio próprio: nunca um gráfico sem dados (spec financeiro). */
@@ -39,10 +40,13 @@ export function Carregando() {
   );
 }
 
-export function Falha({ mensagem }: { mensagem: string }) {
+export function Falha({ consulta }: { consulta: Consulta }) {
   return (
-    <p role="alert" className="py-8 text-center text-raiz-corpo-sm font-semibold text-raiz-vinho">
-      {mensagem}
-    </p>
+    <div className="flex flex-col items-center gap-1.5 py-8 text-center text-raiz-corpo-sm text-raiz-vinho">
+      <p role="alert" className="font-semibold">
+        {consulta.error?.message}
+      </p>
+      <BotaoRepetir consulta={consulta} />
+    </div>
   );
 }

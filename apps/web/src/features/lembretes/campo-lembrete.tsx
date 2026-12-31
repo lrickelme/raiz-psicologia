@@ -70,7 +70,7 @@ export function CampoLembrete({
         onFocus={(evento) => evento.target.setSelectionRange(valor.length, valor.length)}
         onChange={(evento) => onValor(evento.target.value)}
         onKeyDown={aoTeclar}
-        className={`field-sizing-content w-full resize-none rounded-raiz-campo border-[1.5px] bg-raiz-superficie px-3.5 py-[11px] text-raiz-corpo leading-normal text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none ${
+        className={`field-sizing-content w-full wrap-anywhere resize-none rounded-raiz-campo border-[1.5px] bg-raiz-superficie px-3.5 py-[11px] text-raiz-corpo leading-normal text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none ${
           excedente > 0 ? "border-raiz-vinho" : "border-raiz-borda-forte focus:border-raiz-vinho"
         }`}
       />

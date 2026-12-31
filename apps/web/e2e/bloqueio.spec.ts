@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { COOKIE_BLOQUEIO_PENDENTE, COOKIE_SESSAO } from "@raiz/shared";
+import { COOKIE_BLOQUEIO_PENDENTE, COOKIE_SESSAO, hojeLocal, instanteLocal, somarDias } from "@raiz/shared";
 import { CREDENCIAL, URL_WEB } from "./ambiente";
 import { abrirEditor, bloquear, cadastrarPaciente, desbloquear, entrar, rascunhoNoServidor, registradoNoServidor, sql, tela } from "./apoio";
 
@@ -228,3 +228,65 @@ test("bloquear numa aba bloqueia a outra, e desbloquear também", async ({ page,
   await expect(tela(page)).toHaveCount(0);
   await expect(page.getByLabel("Novo lembrete")).toBeVisible();
 });
+
+test("bloquear depois do financeiro não deixa nome de paciente no documento", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { id } = await cadastrarPaciente(page, NOME);
+  const inicio = instanteLocal(somarDias(hojeLocal(), -1), 6 * 60);
+  const criado = await page.request.post("/api/v1/atendimentos", {
+    data: { pacienteId: id, inicio: inicio.toISOString(), fim: new Date(inicio.getTime() + 50 * 60_000).toISOString() },
+  });
+  expect(criado.status()).toBe(201);
+  const realizado = await page.request.post(`/api/v1/atendimentos/${(await criado.json()).id}/realizar`);
+  expect(realizado.ok()).toBe(true);
+  await page.goto(`/financeiro?periodo=mes&ref=${somarDias(hojeLocal(), -1).slice(0, 7)}-01`);
+  await expect(page.getByRole("table").getByText(NOME)).toBeVisible();
+  // O gráfico mede os rótulos num elemento fora da árvore do React.
+  await expect(page.locator("#recharts_measurement_span")).toHaveCount(1);
+
+  await bloquear(page);
+  await expect(tela(page)).toBeVisible();
+  const palavra = NOME.split(" ").at(-1)!;
+  expect(await page.evaluate(() => document.documentElement.outerHTML)).not.toContain(palavra);
+  await registradoNoServidor(page);
+  expect(await page.evaluate(() => document.documentElement.outerHTML)).not.toContain(palavra);
+  await expect(page.locator("#recharts_measurement_span")).toHaveCount(0);
+});
+
+test("bloqueio que falha sem o navegador perceber a queda é tentado de novo até valer no servidor", async ({ page, context }) => {
+  await page.goto("/pacientes");
+  let falhas = 0;
+  await page.route("**/api/v1/auth/bloquear", (rota) => (falhas++ < 2 ? rota.abort() : rota.continue()));
+  await bloquear(page);
+  await expect(tela(page)).toBeVisible();
+  await expect.poll(() => falhas, { timeout: 20_000 }).toBeGreaterThan(2);
+  await registradoNoServidor(page);
+  await expect
+    .poll(async () => (await context.cookies()).map((c) => c.name))
+    .not.toContain(COOKIE_BLOQUEIO_PENDENTE);
+  await desbloquear(page);
+  await page.waitForTimeout(6000);
+  await expect(tela(page)).toHaveCount(0);
+});
+
+for (const modo of ["evolução", "retificação"]) {
+  test(`em 390px, bloquear com a ${modo} aberta, sem perder o texto`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { id } = await cadastrarPaciente(page, NOME);
+    await page.request.post(`/api/v1/pacientes/${id}/evolucoes`, { data: { texto: "Original." } });
+    await page.goto(`/pacientes/${id}/prontuario`);
+    if (modo === "evolução") await page.getByRole("button", { name: "Nova evolução" }).click();
+    else {
+      await page.getByRole("button", { name: "Ler evolução" }).click();
+      await page.getByRole("button", { name: "Retificar" }).click();
+    }
+    const campo = page.getByLabel(modo === "evolução" ? "Texto da evolução" : "Texto corrigido");
+    await campo.fill(TEXTO);
+    await bloquear(page);
+    await expect(tela(page)).toBeVisible();
+    expect(await page.content()).not.toContain(TEXTO);
+    await registradoNoServidor(page);
+    await desbloquear(page);
+    await expect(campo).toHaveValue(TEXTO);
+  });
+}

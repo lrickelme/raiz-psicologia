@@ -133,7 +133,7 @@ export function Quadro({ grupoInicial }: { grupoInicial: StatusTopico }) {
           </p>
         )}
         {quadro.error ? (
-          <Falha mensagem={quadro.error.message} />
+          <Falha consulta={quadro} />
         ) : !dados ? (
           <Carregando />
         ) : (

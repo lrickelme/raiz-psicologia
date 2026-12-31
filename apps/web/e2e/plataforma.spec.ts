@@ -161,7 +161,8 @@ test("sem rede: abre o shell com aviso, e volta sozinho à tela pedida", async (
   // Com estilo: o CSS também veio do cache.
   await expect(page.getByRole("banner")).toHaveCSS("background-color", "rgb(70, 52, 42)");
   await context.setOffline(false);
-  await expect(page.getByRole("heading", { name: "Pacientes" })).toBeVisible();
+  // A primeira verificação pode falhar; a seguinte vem em 5 s.
+  await expect(page.getByRole("heading", { name: "Pacientes" })).toBeVisible({ timeout: 15_000 });
 });
 
 test("conexão perdida no uso: avisa, distingue de erro do servidor e permite repetir", async ({ page, context }) => {
@@ -190,6 +191,62 @@ test("conexão perdida no uso: avisa, distingue de erro do servidor e permite re
   await page.unroute("**/api/v1/lembretes");
   await campo.press("Enter");
   await expect(page.getByRole("article").filter({ hasText: "Escrito sem rede" })).toHaveCount(1);
+});
+
+for (const [tela, rota, api] of [
+  ["agenda", "/agenda", "**/api/v1/atendimentos?*"],
+  ["financeiro", "/financeiro", "**/api/v1/financeiro/**"],
+  ["estudos", "/estudos", "**/api/v1/estudos/quadro"],
+  ["lembretes", "/lembretes", "**/api/v1/lembretes"],
+]) {
+  test(`${tela}: leitura que falha sem o navegador perceber a queda oferece repetir`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    let cortada = true;
+    await page.route(api, (r) => (cortada ? r.abort() : r.continue()));
+    await page.goto(rota);
+    const repetir = page.getByRole("button", { name: "Tentar de novo" });
+    await expect(repetir.first()).toBeVisible({ timeout: 20_000 });
+    expect((await repetir.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    cortada = false;
+    await expect(async () => {
+      if (await repetir.count()) await repetir.first().click({ timeout: 1000 });
+      await expect(repetir).toHaveCount(0, { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+    await expect(page.getByText(/Sem conexão com a internet/)).toHaveCount(0);
+  });
+}
+
+test("em 320px, endereço longo em lembrete e em estudos não faz a tela rolar", async ({ page }) => {
+  const url = `https://www.exemplo-editora-de-psicologia.com.br/artigos/2026/vinculo-terapeutico-adolescentes?utm_source=${Date.now()}`;
+  const label = await page.request.post("/api/v1/labels", { data: { nome: `L${Date.now()}`, cor: "BEGE" } });
+  const { id: labelId } = await label.json();
+  await page.request.post("/api/v1/lembretes", { data: { texto: url } });
+  const criar = async () =>
+    (await (await page.request.post("/api/v1/topicos", { data: { titulo: url, descricao: url, labelId } })).json()).id;
+  await criar();
+  const concluido = await criar();
+  await page.request.post(`/api/v1/topicos/${concluido}/mover`, { data: { status: "CONCLUIDO" } });
+  const semRolagem = async (onde: string) =>
+    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), onde).toBeLessThanOrEqual(0);
+
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/lembretes");
+    await page.getByRole("button", { name: /^Editar “https/ }).first().click();
+    await page.getByLabel(/^Editar “https/).first().waitFor();
+    await semRolagem(`lembrete em edição, ${width}`);
+    for (const rota of ["/estudos", "/estudos/historico"]) {
+      await page.goto(rota);
+      await page.getByText(url).first().waitFor();
+      await semRolagem(`${rota}, ${width}`);
+    }
+    // Concluído também mostra a prioridade.
+    if (width === 1280) {
+      await page.goto("/estudos");
+      const coluna = page.getByRole("region", { name: /Concluídos/ });
+      await expect(coluna.getByRole("article", { name: url }).getByText(/^L\d+$/)).toBeVisible();
+    }
+  }
 });
 
 test("nenhum dado fica no aparelho depois de usar todas as telas", async ({ page, context }) => {

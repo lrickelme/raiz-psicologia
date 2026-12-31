@@ -24,7 +24,7 @@ O ponto de corte entre apresentação estreita e ampla é 768px.
 - GIVEN a aplicação aberta em viewport de 1280px
 - WHEN qualquer rota autenticada é renderizada
 - THEN a sidebar persistente do guia Raíz é exibida
-- AND o conteúdo respeita a largura máxima definida nos tokens
+- AND o conteúdo ocupa a largura restante ao lado dela, sem rolagem horizontal da página
 
 #### Scenario: Largura mínima
 
@@ -184,4 +184,4 @@ script de comparação visual contra o `design-ref` SHALL rodar nas duas largura
 - GIVEN o script de comparação visual
 - WHEN executado ao fim de cada seção de telas
 - THEN produz resultado para 390px e para 1280px
-- AND divergências de espaçamento, cor e tipografia são reportadas por largura
+- AND as capturas de cada largura ficam disponíveis com as do `design-ref`, para revisão humana de espaçamento, cor e tipografia

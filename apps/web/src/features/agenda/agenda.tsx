@@ -2,6 +2,7 @@
 
 import { dataLocal, hojeLocal, type DataLocal } from "@raiz/shared";
 import { useState } from "react";
+import { BotaoRepetir } from "@/components/ui/botao-repetir";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
 import { Botao } from "@/components/ui/botao";
 import { salvarPreferencia } from "@/lib/preferencia";
@@ -46,7 +47,8 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
   // "Hoje" sempre em São Paulo, qualquer que seja o fuso do navegador.
   const hoje = hojeLocal();
   const { de, ate } = janelaDeBusca(visaoNaLargura(preferida, ampla ?? true, escolhaEstreita), referencia);
-  const { data: atendimentos = [], error } = useAtendimentos(de, ate, ampla !== null);
+  const consulta = useAtendimentos(de, ate, ampla !== null);
+  const { data: atendimentos = [], error } = consulta;
   const exibidos = mostrarEncerrados ? atendimentos : atendimentos.filter((a) => OCUPA[a.status]);
 
   function escolherVisao(nova: Visao, telaAmpla: boolean) {
@@ -146,9 +148,12 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
           {!telaAmpla && <div className="flex flex-wrap items-center justify-between gap-x-4">{filtros}</div>}
 
           {error && (
-            <p role="alert" className="rounded-raiz-campo bg-raiz-vinho-suave px-3.5 py-2.5 text-raiz-corpo-sm font-semibold text-raiz-vinho">
-              {error.message}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 rounded-raiz-campo bg-raiz-vinho-suave px-3.5 py-2.5 text-raiz-corpo-sm text-raiz-vinho">
+              <p role="alert" className="font-semibold">
+                {error.message}
+              </p>
+              <BotaoRepetir consulta={consulta} />
+            </div>
           )}
 
           {visao === "mes" ? (

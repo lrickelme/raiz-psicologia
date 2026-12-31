@@ -3,6 +3,7 @@
 import { ehIlegivel, type Evolucao, type RascunhoEvolucao } from "@raiz/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { BotaoRepetir } from "@/components/ui/botao-repetir";
 import { Botao } from "@/components/ui/botao";
 import {
   buscarRascunho,
@@ -171,9 +172,12 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
         <p className="text-raiz-corpo text-raiz-texto-terciario">Carregando evoluções…</p>
       )}
       {evolucoes.isError && (
-        <p role="alert" className="font-semibold text-raiz-vinho">
-          {evolucoes.error.message}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3 text-raiz-corpo-sm text-raiz-vinho">
+          <p role="alert" className="font-semibold">
+            {evolucoes.error.message}
+          </p>
+          <BotaoRepetir consulta={evolucoes} />
+        </div>
       )}
       {evolucoes.data && (
         <ListaEvolucoes

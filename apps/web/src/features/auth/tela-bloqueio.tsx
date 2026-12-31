@@ -5,6 +5,7 @@ import { Folha } from "@/components/shell/folha";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
 import { FALHA_DO_SERVIDOR, SEM_CONEXAO } from "@/lib/api-cliente";
+import { registrarPendente } from "@/lib/bloqueio";
 import { sair } from "./botao-sair";
 
 type Props = { email: string; aoEntrar: () => void };
@@ -26,6 +27,8 @@ export function TelaBloqueio({ email, aoEntrar }: Props) {
     setErro(null);
     setEnviando(true);
     try {
+      // Um bloqueio ainda a caminho chegaria depois e bloquearia de novo.
+      await registrarPendente();
       const resposta = await fetch(`/api/v1/auth/${expirada ? "login" : "desbloquear"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
