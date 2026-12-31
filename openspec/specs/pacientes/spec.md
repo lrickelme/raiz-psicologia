@@ -1,7 +1,8 @@
 # pacientes Specification
 
 ## Purpose
-TBD - created by archiving change 01-fundacao. Update Purpose after archive.
+Cadastro administrativo de pacientes: dados de contato e valor da consulta, busca e
+listagem, perfil e arquivamento no lugar de exclusão.
 
 ## Requirements
 

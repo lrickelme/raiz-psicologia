@@ -130,6 +130,9 @@ coluna do quadro para outra, e a mudança MUST ser persistida no ato, com as
 mesmas regras da mudança pelo cartão. Arrastar MUST NOT ser o único caminho: o
 menu e a caixa de conclusão do cartão continuam disponíveis.
 
+Abaixo de 768px, onde não há colunas lado a lado, o menu e a caixa de conclusão são o
+caminho oferecido, e arrastar MUST NOT ser exigido para nenhuma operação.
+
 #### Scenario: Arrastar para "Em estudo"
 
 - GIVEN um tópico em "A estudar"
@@ -161,6 +164,27 @@ menu e a caixa de conclusão do cartão continuam disponíveis.
 - WHEN a profissional o arrasta e o solta fora das colunas, ou na própria coluna
 - THEN nada muda e nenhuma requisição de mudança de estado é feita
 
+#### Scenario: Menu em tela estreita
+
+- GIVEN um tópico exibido em viewport de 390px
+- WHEN a profissional muda seu status pelo menu do cartão
+- THEN o resultado persistido é idêntico ao do arrastar
+- AND o tópico sai do agrupamento exibido e passa a contar no agrupamento de destino
+
+#### Scenario: Concluir em tela estreita
+
+- GIVEN um tópico em "Em estudo", em viewport de 390px
+- WHEN a profissional o marca como concluído pelo menu
+- THEN a data de conclusão é registrada pelo servidor
+- AND o tópico passa a contar no agrupamento Concluídos
+
+#### Scenario: Reabrir em tela estreita
+
+- GIVEN um tópico concluído, exibido no agrupamento Concluídos
+- WHEN a profissional o reabre pelo menu
+- THEN a data de conclusão é descartada
+- AND o tópico volta a "A estudar" com sua prioridade preservada
+
 ### Requirement: Quadro de estudos
 
 O sistema SHALL apresentar os tópicos em três colunas ("A estudar", "Em estudo" e
@@ -174,6 +198,11 @@ nível, os mais antigos primeiro.
 
 A coluna "Concluídos" SHALL mostrar os cinco concluídos mais recentes e, quando
 houver mais, um acesso ao histórico informando quantos ficaram de fora.
+
+Em tela ampla, as três colunas ficam lado a lado. Abaixo de 768px, o sistema MUST
+apresentar uma de cada vez, em largura cheia, com um seletor que mostra a contagem das
+três. Três colunas em 390px dariam cerca de 120px cada, onde o título de um tópico não
+cabe. A ordem, os contadores e o limite de "Concluídos" são os mesmos nas duas larguras.
 
 #### Scenario: Ordenação por prioridade
 
@@ -209,6 +238,34 @@ houver mais, um acesso ao histórico informando quantos ficaram de fora.
 - WHEN o quadro é aberto
 - THEN cada coluna mostra estado vazio
 - AND a ação "+ Novo tópico" continua disponível
+
+#### Scenario: Três colunas em tela ampla
+
+- GIVEN o quadro em viewport de 1280px
+- WHEN é renderizado
+- THEN os três agrupamentos aparecem lado a lado
+- AND cada cartão exibe sua prioridade
+
+#### Scenario: Seções empilhadas em tela estreita
+
+- GIVEN o quadro em viewport de 390px
+- WHEN é renderizado
+- THEN um agrupamento é exibido por vez, em largura cheia
+- AND um seletor permite trocar entre A estudar, Em estudo e Concluídos
+- AND o seletor indica a quantidade de tópicos de cada agrupamento
+
+#### Scenario: Agrupamento selecionado por padrão
+
+- GIVEN o quadro aberto em tela estreita
+- WHEN nenhuma escolha anterior existe
+- THEN "A estudar" é o agrupamento exibido
+
+#### Scenario: Agrupamento vazio em tela estreita
+
+- GIVEN o agrupamento "Em estudo" sem nenhum tópico
+- WHEN ele é selecionado em tela estreita
+- THEN seu estado vazio é exibido
+- AND o seletor continua mostrando os três agrupamentos
 
 ### Requirement: Histórico de concluídos
 

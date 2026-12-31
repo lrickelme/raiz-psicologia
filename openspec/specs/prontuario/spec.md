@@ -1,7 +1,8 @@
 # prontuario Specification
 
 ## Purpose
-TBD - created by archiving change 02-prontuario. Update Purpose after archive.
+Registro clínico do paciente: evoluções cifradas, retificáveis e nunca apagadas,
+com rascunho, trilha de auditoria, exportação e prazo de guarda.
 
 ## Requirements
 
@@ -142,6 +143,9 @@ desde o último salvamento e oferecê-lo após a reautenticação. Essa retenç�
 ser apenas em memória do processo da página: `localStorage`, `sessionStorage` e
 IndexedDB continuam proibidos para texto clínico.
 
+O bloqueio da aplicação retira o editor da tela. Antes disso, o cliente MUST tentar
+salvar o rascunho e reter em memória, sob a mesma regra, o trecho que não foi salvo.
+
 #### Scenario: Recuperação após queda
 
 - GIVEN uma evolução em edição há dez minutos, ainda não gravada
@@ -151,7 +155,7 @@ IndexedDB continuam proibidos para texto clínico.
 
 #### Scenario: Sessão expirada durante a escrita
 
-- GIVEN uma evolução em edição e a sessão expirando por inatividade
+- GIVEN uma evolução em edição e a aplicação sendo bloqueada por inatividade
 - WHEN a profissional reautentica
 - THEN o rascunho continua disponível
 - AND nenhum texto é perdido
@@ -183,6 +187,13 @@ IndexedDB continuam proibidos para texto clínico.
 - GIVEN texto retido em memória após um 401
 - WHEN a aba é fechada sem reautenticar
 - THEN nada de texto clínico permanece em armazenamento do navegador
+
+#### Scenario: Bloqueio com texto não salvo
+
+- GIVEN texto digitado após o último salvamento automático, e o aparelho sem conexão
+- WHEN a aplicação é bloqueada e a profissional reautentica depois
+- THEN o editor volta com o texto integral
+- AND, enquanto bloqueada, nenhum texto da evolução permaneceu no DOM
 
 ### Requirement: Exportação do prontuário
 
