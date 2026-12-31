@@ -24,7 +24,7 @@ export function BotaoSair() {
         setSaindo(true);
         void sair();
       }}
-      className="ml-auto flex size-[34px] shrink-0 items-center justify-center rounded-raiz-campo text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-areia disabled:opacity-50"
+      className="ml-auto flex size-11 ampla:size-[34px] shrink-0 items-center justify-center rounded-raiz-campo text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-areia disabled:opacity-50"
     >
       <svg
         width={18}

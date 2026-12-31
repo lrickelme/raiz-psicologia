@@ -36,6 +36,9 @@
   --color-raiz-ambar-escuro: #6b4f1e; /* texto do bloco "Agendada" na agenda */
   --color-raiz-sobre-pill: #ffffff; /* #fff: texto dos pills de label sobre cor sólida */
 
+  /* Ponto de corte único entre estreita e ampla, 768px; espelhado em lib/tema.ts. */
+  --breakpoint-ampla: 48rem;
+
   /* --- Tipografia --- */
   --font-raiz-display: var(--font-bricolage), sans-serif;
   --font-raiz-corpo: var(--font-hanken), system-ui, sans-serif;
@@ -54,7 +57,7 @@
   --text-raiz-numero: 27px;
 
   /* --- Espaçamento e forma --- */
-  --spacing-raiz-sidebar: 14.25rem; /* 228px no design; rem para a change 06 poder colapsar */
+  --spacing-raiz-sidebar: 14.25rem; /* 228px no design; some abaixo de `ampla` */
   --spacing-raiz-conteudo-x: 1.75rem; /* 28px: laterais da área de conteúdo */
 
   --radius-raiz-campo: 12px; /* input, item de nav */
@@ -71,6 +74,26 @@
   html {
     line-height: normal;
   }
+}
+
+@media (width < theme(--breakpoint-ampla)) {
+  :root {
+    --spacing-raiz-conteudo-x: 1rem;
+  }
+  /* O item focado pelo teclado não fica atrás da navegação inferior. */
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+/* Barra de status do iPhone no aplicativo instalado, em qualquer página. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: env(safe-area-inset-top);
+  background: var(--color-raiz-marrom);
 }
 
 body {

@@ -7,7 +7,7 @@ type Perfil = { nome: string; registro: string; iniciais: string };
 
 export function Sidebar({ perfil }: { perfil: Perfil }) {
   return (
-    <aside className="sticky top-0 flex h-dvh w-raiz-sidebar shrink-0 flex-col gap-[22px] bg-raiz-marrom px-4 py-[22px]">
+    <aside className="sticky top-0 hidden h-dvh w-[calc(var(--spacing-raiz-sidebar)+env(safe-area-inset-left))] shrink-0 flex-col gap-[22px] bg-raiz-marrom pt-[calc(env(safe-area-inset-top)+22px)] pr-4 pb-[calc(env(safe-area-inset-bottom)+22px)] pl-[calc(env(safe-area-inset-left)+1rem)] ampla:flex">
       {/* Contorno em areia: o vinho usado no resto do app some sobre o marrom. */}
       <Link
         href="/"

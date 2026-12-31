@@ -50,7 +50,7 @@ export function Financeiro({ hoje }: { hoje: DataLocal }) {
           <Carregando />
         )}
 
-        <div className="grid grid-cols-[1.7fr_1fr] gap-3.5">
+        <div className="grid gap-3.5 ampla:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <GraficoMensal
             serie={mensal.data}
             erro={mensal.error}

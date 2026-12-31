@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { fimDoMes, hojeLocal, inicioDoMes, instanteLocal, somarDias, somarMeses } from "@raiz/shared";
 import { cadastrarPaciente, entrar } from "./apoio";
 
@@ -8,18 +8,29 @@ import { cadastrarPaciente, entrar } from "./apoio";
  * Capturas lado a lado com o design-ref, para revisão visual (não compara
  * pixel a pixel: o prontuário carrega texto sob demanda, e a referência o
  * mostra aberto). Roda só com `COMPARACAO_VISUAL=1 pnpm test:e2e`; as
- * imagens vão para `test-results/comparacao-visual/`.
+ * imagens vão para `test-results/comparacao-visual/`, uma por largura.
  */
 test.skip(!process.env.COMPARACAO_VISUAL, "defina COMPARACAO_VISUAL=1 para gerar as capturas");
-test.use({ viewport: { width: 1440, height: 900 } });
+const AMPLA = { width: 1280, height: 900 };
+const ESTREITA = { width: 390, height: 844 };
+test.use({ viewport: AMPLA });
 
 const SAIDA = join(__dirname, "../test-results/comparacao-visual");
 const REFERENCIA = pathToFileURL(join(__dirname, "../../../design-ref/index.html")).href;
 
+/** Cada tela em 390px e em 1280px, sem repetir os passos que a montam. */
+async function capturar(page: Page, nome: string, fullPage = false) {
+  for (const viewport of [ESTREITA, AMPLA]) {
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(300); // gráficos se redesenham ao mudar de largura
+    await page.screenshot({ path: join(SAIDA, `${nome}-${viewport.width}.png`), fullPage });
+  }
+}
+
 test("prontuário e perfil contra a tela de pacientes do design-ref", async ({ page }) => {
   await page.goto(`${REFERENCIA}#pacientes`);
   await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: join(SAIDA, "referencia-pacientes.png") });
+  await capturar(page, "referencia-pacientes");
 
   await entrar(page);
   const paciente = await cadastrarPaciente(page, "Mariana Alves");
@@ -50,40 +61,40 @@ test("prontuário e perfil contra a tela de pacientes do design-ref", async ({ p
   await page.getByText("3 registros").waitFor();
   await page.getByRole("button", { name: "Ler evolução" }).first().click();
   await page.getByText("cadeira vazia").waitFor();
-  await page.screenshot({ path: join(SAIDA, "prontuario-lista.png") });
+  await capturar(page, "prontuario-lista");
 
   await page.getByRole("button", { name: "Nova evolução" }).click();
   await page.getByLabel("Texto da evolução").fill("Paciente chegou pontualmente. Relata semana difícil no trabalho.");
   await page.getByText(/Rascunho salvo às/).waitFor();
-  await page.screenshot({ path: join(SAIDA, "prontuario-editor.png") });
+  await capturar(page, "prontuario-editor");
   await page.getByRole("button", { name: "Fechar e continuar depois" }).click();
   await page.reload();
   await page.getByText("Há um rascunho não gravado").waitFor();
-  await page.screenshot({ path: join(SAIDA, "prontuario-rascunho-pendente.png") });
+  await capturar(page, "prontuario-rascunho-pendente");
 
   await page.getByRole("button", { name: "Ler evolução" }).first().click();
   await page.getByRole("button", { name: "Retificar" }).click();
-  await page.screenshot({ path: join(SAIDA, "prontuario-retificacao.png") });
+  await capturar(page, "prontuario-retificacao");
   await page.getByRole("button", { name: "Cancelar" }).click();
 
   await page.getByRole("button", { name: "Histórico de versões" }).click();
   await page.getByText("Versão 2 de 2").waitFor();
-  await page.screenshot({ path: join(SAIDA, "prontuario-historico.png") });
+  await capturar(page, "prontuario-historico");
   await page.keyboard.press("Escape");
 
   await page.goto(`/pacientes/${paciente.id}`);
-  await page.screenshot({ path: join(SAIDA, "perfil-ativo.png") });
+  await capturar(page, "perfil-ativo");
 
   await page.request.delete(`/api/v1/prontuario/rascunho?pacienteId=${paciente.id}`);
   await api(`/pacientes/${paciente.id}/arquivar`, {});
   await page.goto(`/pacientes/${paciente.id}`);
-  await page.screenshot({ path: join(SAIDA, "perfil-arquivado.png") });
+  await capturar(page, "perfil-arquivado");
 });
 
 test("financeiro contra a tela de financeiro do design-ref", async ({ page }) => {
   await page.goto(`${REFERENCIA}#financeiro`);
   await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: join(SAIDA, "referencia-financeiro.png"), fullPage: true });
+  await capturar(page, "referencia-financeiro", true);
 
   await entrar(page);
   const api = (caminho: string, data: object) => page.request.post(`/api/v1${caminho}`, { data });
@@ -124,22 +135,22 @@ test("financeiro contra a tela de financeiro do design-ref", async ({ page }) =>
   await page.goto("/financeiro");
   await page.getByRole("heading", { name: "Últimos 12 meses" }).waitFor();
   await page.getByText("Carregando…").first().waitFor({ state: "detached" });
-  await page.screenshot({ path: join(SAIDA, "financeiro-mes.png"), fullPage: true });
+  await capturar(page, "financeiro-mes", true);
 
   await page.getByRole("radio", { name: "Trimestre" }).click();
   await page.getByRole("button", { name: "Período anterior" }).click();
   await page.getByText(/não segue o filtro de período/).waitFor();
-  await page.screenshot({ path: join(SAIDA, "financeiro-trimestre-filtrado.png"), fullPage: true });
+  await capturar(page, "financeiro-trimestre-filtrado", true);
 
   await page.goto("/financeiro?periodo=ano&ref=2005-01-01");
   await page.getByText("Nenhuma receita no período.").waitFor();
-  await page.screenshot({ path: join(SAIDA, "financeiro-vazio.png"), fullPage: true });
+  await capturar(page, "financeiro-vazio", true);
 });
 
 test("estudos contra a tela de estudos do design-ref", async ({ page }) => {
   await page.goto(`${REFERENCIA}#estudos`);
   await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: join(SAIDA, "referencia-estudos.png"), fullPage: true });
+  await capturar(page, "referencia-estudos", true);
 
   await entrar(page);
   const api = async (caminho: string, data: object) => (await page.request.post(`/api/v1${caminho}`, { data })).json();
@@ -166,28 +177,28 @@ test("estudos contra a tela de estudos do design-ref", async ({ page }) => {
 
   await page.goto("/estudos");
   await page.getByText(/no histórico/).waitFor();
-  await page.screenshot({ path: join(SAIDA, "estudos-quadro.png"), fullPage: true });
+  await capturar(page, "estudos-quadro", true);
 
   await page.getByRole("button", { name: "+ Novo tópico" }).click();
   await page.getByLabel("Título").waitFor();
-  await page.screenshot({ path: join(SAIDA, "estudos-novo-topico.png") });
+  await capturar(page, "estudos-novo-topico");
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Gerenciar labels" }).click();
   await page.getByRole("button", { name: "Excluir Média" }).click();
-  await page.screenshot({ path: join(SAIDA, "estudos-labels.png") });
+  await capturar(page, "estudos-labels");
   await page.keyboard.press("Escape");
 
   await page.goto("/estudos/historico");
   await page.getByRole("heading", { name: "Histórico de estudos" }).waitFor();
-  await page.screenshot({ path: join(SAIDA, "estudos-historico.png"), fullPage: true });
+  await capturar(page, "estudos-historico", true);
 });
 
 test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard", async ({ page }) => {
   for (const tela of ["lembretes", "dashboard"]) {
     await page.goto(`${REFERENCIA}#${tela}`);
     await page.waitForLoadState("networkidle");
-    await page.screenshot({ path: join(SAIDA, `referencia-${tela}.png`), fullPage: true });
+    await capturar(page, `referencia-${tela}`, true);
   }
 
   await entrar(page);
@@ -195,7 +206,7 @@ test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard
   for (const { id } of existentes) await page.request.delete(`/api/v1/lembretes/${id}`);
   await page.goto("/lembretes");
   await page.getByText(/^Nenhum lembrete\./).waitFor();
-  await page.screenshot({ path: join(SAIDA, "lembretes-vazio.png") });
+  await capturar(page, "lembretes-vazio");
 
   const paciente = await cadastrarPaciente(page, "Beatriz Lemos (lembretes)");
   const inicio = instanteLocal(hojeLocal(), 21 * 60);
@@ -221,11 +232,11 @@ test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard
   await page.getByRole("button", { name: /^Fixar “Confirmar/ }).click();
   await page.getByRole("article", { name: /^Lembrete fixado/ }).waitFor();
   await page.getByRole("button", { name: /^Editar “Ligar/ }).click();
-  await page.screenshot({ path: join(SAIDA, "lembretes-painel.png"), fullPage: true });
+  await capturar(page, "lembretes-painel", true);
 
   await page.goto("/");
   await page.getByRole("article").first().waitFor();
-  await page.screenshot({ path: join(SAIDA, "dashboard-lembretes.png"), fullPage: true });
+  await capturar(page, "dashboard-lembretes", true);
   await page.getByRole("button", { name: "Recolher lembretes" }).click();
-  await page.screenshot({ path: join(SAIDA, "dashboard-recolhido.png"), fullPage: true });
+  await capturar(page, "dashboard-recolhido", true);
 });

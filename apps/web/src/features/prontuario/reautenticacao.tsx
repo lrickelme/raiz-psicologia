@@ -6,8 +6,8 @@ import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
 import { Modal } from "@/components/ui/modal";
 import { protegerEdicao } from "@/features/auth/edicao-protegida";
+import { FALHA_DO_SERVIDOR, SEM_CONEXAO } from "@/lib/api-cliente";
 
-const FALHA_DE_REDE = "Não foi possível falar com o servidor. Tente de novo.";
 
 /**
  * Estado de sessão de um editor de prontuário. Enquanto `proteger` for
@@ -66,9 +66,9 @@ export function ModalReautenticacao({ aberto, onEntrou }: ModalReautenticacaoPro
         return;
       }
       const problema: { detail?: string } = await resposta.json().catch(() => ({}));
-      setErro(problema.detail ?? FALHA_DE_REDE);
+      setErro(problema.detail ?? FALHA_DO_SERVIDOR);
     } catch {
-      setErro(FALHA_DE_REDE);
+      setErro(SEM_CONEXAO);
     } finally {
       setEnviando(false);
     }

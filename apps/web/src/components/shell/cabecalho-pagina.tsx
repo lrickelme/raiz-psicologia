@@ -17,7 +17,7 @@ export function CabecalhoPagina({ titulo, descricao, acoes }: CabecalhoPaginaPro
           <p className="mt-1 text-raiz-corpo-sm text-raiz-texto-terciario">{descricao}</p>
         )}
       </div>
-      {acoes && <div className="flex items-center gap-3">{acoes}</div>}
+      {acoes && <div className="flex max-w-full flex-wrap items-center gap-3">{acoes}</div>}
     </header>
   );
 }

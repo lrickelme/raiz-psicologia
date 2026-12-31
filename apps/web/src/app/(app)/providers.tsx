@@ -9,7 +9,14 @@ export function Providers({ children }: { children: ReactNode }) {
   const [cliente] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { staleTime: 30_000, retry: false } },
+        defaultOptions: {
+          // Leitura sem rede espera e se refaz sozinha quando a conexão volta, sem
+          // apagar o que já está na tela.
+          queries: { staleTime: 30_000, retry: false },
+          // Escrita falha na hora: enviá-la sozinha depois, fora da vista de quem
+          // escreveu, seria sincronização offline.
+          mutations: { networkMode: "always" },
+        },
       }),
   );
   return <QueryClientProvider client={cliente}>{children}</QueryClientProvider>;

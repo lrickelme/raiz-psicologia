@@ -46,12 +46,12 @@ export default async function DashboardPage() {
                 {doDia.map((a) => (
                   <li
                     key={a.id}
-                    className={`flex items-center gap-3.5 border-b border-raiz-borda py-[11px] last:border-b-0 ${
+                    className={`flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-b border-raiz-borda py-[11px] last:border-b-0 ${
                       OCUPA[a.status] ? "" : "opacity-60"
                     }`}
                   >
                     <Avatar nome={a.paciente.nome} />
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-40">
                       <Link
                         href={`/pacientes/${a.paciente.id}`}
                         className="block truncate text-raiz-corpo font-semibold text-raiz-marrom hover:underline"
@@ -63,7 +63,7 @@ export default async function DashboardPage() {
                       </div>
                     </div>
                     <BadgeStatus status={a.status} />
-                    <div className="w-[84px] text-right font-raiz-mono text-[13px] text-raiz-marrom">
+                    <div className="ml-auto w-[84px] text-right font-raiz-mono text-[13px] text-raiz-marrom">
                       {formatarDinheiro(a.valor)}
                     </div>
                   </li>

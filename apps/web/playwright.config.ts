@@ -16,6 +16,8 @@ export default defineConfig({
   use: {
     baseURL: URL_WEB,
     trace: "retain-on-failure",
+    // `page.route` não enxerga o que passa pelo service worker; só plataforma.spec.ts o liga.
+    serviceWorkers: "block",
     ...devices["Desktop Chrome"],
   },
 });

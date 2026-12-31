@@ -2,24 +2,24 @@
 
 ## 1. Shell responsivo
 
-- [ ] 1.1 Ponto de corte de 768px em um lugar só, exportado como constante e como media query
-- [ ] 1.2 `components/shell/navegacao-inferior.tsx` com os seis destinos, alvos de 44px
-- [ ] 1.3 `(app)/layout.tsx` escolhendo sidebar acima de 768px e navegação inferior abaixo
-- [ ] 1.4 `viewport-fit=cover` e `env(safe-area-inset-*)` no shell e na navegação inferior
-- [ ] 1.5 Decisão de largura disponível antes da pintura, sem piscar no primeiro render
-- [ ] 1.6 Dashboard empilhado em tela estreita: atendimentos do dia antes dos lembretes
-- [ ] 1.7 Teste: nenhuma rolagem horizontal em 320px, em todas as rotas
-- [ ] 1.8 Script de comparação visual rodando em 390px e em 1280px (hoje só em 1440px)
-- [ ] 1.9 Comparação visual do shell em 390px e em 1280px
+- [x] 1.1 Ponto de corte de 768px em um lugar só, exportado como constante e como media query
+- [x] 1.2 `components/shell/navegacao-inferior.tsx` com os seis destinos, alvos de 44px
+- [x] 1.3 `(app)/layout.tsx` escolhendo sidebar acima de 768px e navegação inferior abaixo
+- [x] 1.4 `viewport-fit=cover` e `env(safe-area-inset-*)` no shell e na navegação inferior
+- [x] 1.5 Decisão de largura disponível antes da pintura, sem piscar no primeiro render
+- [x] 1.6 Dashboard empilhado em tela estreita: atendimentos do dia antes dos lembretes
+- [x] 1.7 Teste: nenhuma rolagem horizontal em 320px, em todas as rotas
+- [x] 1.8 Script de comparação visual rodando em 390px e em 1280px (hoje só em 1440px)
+- [x] 1.9 Comparação visual do shell em 390px e em 1280px
 
 ## 2. Instalação como aplicativo
 
-- [ ] 2.1 `manifest.ts` com nome "Raíz", `display: standalone` e `theme-color` do token
-- [ ] 2.2 Ícones maskable em 192 e 512, mais o ícone do iOS
-- [ ] 2.3 Service worker: estáticos, ícones e página `offline` em cache, por lista de permissão
-- [ ] 2.4 Nenhuma resposta sob `/api` nem página autenticada em cache, garantido por lista de permissão e não de exclusão
-- [ ] 2.5 Tela de ausência de conexão, distinta de erro do servidor, com opção de repetir
-- [ ] 2.6 Teste: Cache Storage sem nenhum dado de paciente, atendimento, evolução, lembrete ou receita após navegar pelo sistema
+- [x] 2.1 `manifest.ts` com nome "Raíz", `display: standalone` e `theme-color` do token
+- [x] 2.2 Ícones maskable em 192 e 512, mais o ícone do iOS
+- [x] 2.3 Service worker: estáticos, ícones e página `offline` em cache, por lista de permissão
+- [x] 2.4 Nenhuma resposta sob `/api` nem página autenticada em cache, garantido por lista de permissão e não de exclusão
+- [x] 2.5 Tela de ausência de conexão, distinta de erro do servidor, com opção de repetir
+- [x] 2.6 Teste: Cache Storage sem nenhum dado de paciente, atendimento, evolução, lembrete ou receita após navegar pelo sistema
 - [ ] 2.7 Instalar no iPhone real e conferir ícone, nome, modo standalone e áreas seguras
 
 ## 3. Sessão

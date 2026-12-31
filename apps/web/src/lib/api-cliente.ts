@@ -12,7 +12,8 @@ export class ErroApi extends Error {
   }
 }
 
-const FALHA_DE_REDE = "Não foi possível falar com o servidor. Tente de novo.";
+export const SEM_CONEXAO = "Sem conexão com a internet. Tente de novo quando ela voltar.";
+export const FALHA_DO_SERVIDOR = "O servidor falhou ao responder. Tente de novo em instantes.";
 
 type OpcoesChamada = Omit<RequestInit, "body"> & {
   corpo?: unknown;
@@ -40,7 +41,7 @@ export async function chamarApi<T>(
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
   } catch {
-    throw new ErroApi(0, FALHA_DE_REDE);
+    throw new ErroApi(0, SEM_CONEXAO);
   }
 
   if (resposta.status === 401 && redirecionarEm401) {
@@ -51,7 +52,7 @@ export async function chamarApi<T>(
 
   const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
-    throw new ErroApi(resposta.status, dados.detail ?? FALHA_DE_REDE, dados.campos, dados);
+    throw new ErroApi(resposta.status, dados.detail ?? FALHA_DO_SERVIDOR, dados.campos, dados);
   }
   return dados as T;
 }

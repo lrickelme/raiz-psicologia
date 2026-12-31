@@ -47,9 +47,9 @@ export function Modal({
       onClick={(e) => {
         if (fechavel && e.target === ref.current) onFechar();
       }}
-      className={`m-auto w-full ${largo ? "max-w-[760px]" : "max-w-[520px]"} rounded-raiz-painel border border-raiz-borda bg-raiz-superficie p-0 text-raiz-marrom shadow-raiz-moldura backdrop:bg-raiz-marrom/40`}
+      className={`m-auto max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] w-[calc(100%-1rem)] ${largo ? "max-w-[760px]" : "max-w-[520px]"} rounded-raiz-painel border border-raiz-borda bg-raiz-superficie p-0 text-raiz-marrom shadow-raiz-moldura backdrop:bg-raiz-marrom/40`}
     >
-      <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-col gap-4 p-4 ampla:p-6">
         <header className="flex items-start justify-between gap-4">
           <h2 id={tituloId} className="font-raiz-display text-raiz-titulo-secao font-semibold">
             {titulo}
@@ -66,7 +66,7 @@ export function Modal({
           )}
         </header>
         <div className="text-raiz-corpo text-raiz-texto-secundario">{children}</div>
-        {rodape && <footer className="flex justify-end gap-2.5">{rodape}</footer>}
+        {rodape && <footer className="flex flex-wrap justify-end gap-2.5">{rodape}</footer>}
       </div>
     </dialog>
   );

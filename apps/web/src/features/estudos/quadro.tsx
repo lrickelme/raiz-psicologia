@@ -127,7 +127,7 @@ export function Quadro() {
         ) : !dados ? (
           <Carregando />
         ) : (
-          <div className="flex items-start gap-5 pt-0.5">
+          <div className="flex flex-col gap-5 pt-0.5 ampla:flex-row ampla:items-start">
             <Coluna
               status="A_ESTUDAR"
               titulo={NOME_COLUNA.A_ESTUDAR}

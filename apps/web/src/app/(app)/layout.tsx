@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { AvisoConexao } from "@/components/conexao/aviso-conexao";
+import { BarraSuperior } from "@/components/shell/barra-superior";
+import { NavegacaoInferior } from "@/components/shell/navegacao-inferior";
 import { Sidebar } from "@/components/shell/sidebar";
 import { AvisoExpiracao } from "@/features/auth/aviso-expiracao";
 import { obterSessao } from "@/features/auth/sessao-servidor";
@@ -16,12 +19,17 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   const { nome } = sessao.usuario;
 
+  // As duas navegações vão no HTML e o CSS mostra a da largura: escolher por
+  // JavaScript pintaria a errada no primeiro quadro.
   return (
-    <div className="flex min-h-dvh bg-raiz-areia">
+    <div className="flex min-h-dvh flex-col bg-raiz-areia ampla:flex-row">
+      <BarraSuperior />
       <Sidebar perfil={{ nome, registro: "CRP —", iniciais: iniciais(nome) }} />
-      <main className="flex min-w-0 flex-1 flex-col bg-raiz-areia">
+      <main className="flex min-w-0 flex-1 flex-col bg-raiz-areia ampla:pt-[env(safe-area-inset-top)] ampla:pr-[env(safe-area-inset-right)]">
+        <AvisoConexao />
         <Providers>{children}</Providers>
       </main>
+      <NavegacaoInferior />
       <AvisoExpiracao />
     </div>
   );

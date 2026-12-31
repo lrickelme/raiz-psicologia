@@ -55,8 +55,8 @@ export default async function ProntuarioPage({
           </>
         }
       />
-      <div className="flex flex-1 flex-wrap">
-        <aside className="flex w-full max-w-[300px] shrink-0 flex-col gap-5 border-r border-raiz-borda bg-raiz-superficie p-6">
+      <div className="flex flex-1 flex-col ampla:flex-row">
+        <aside className="flex w-full shrink-0 flex-col gap-5 border-b border-raiz-borda bg-raiz-superficie p-6 ampla:max-w-[300px] ampla:border-r ampla:border-b-0">
           <div className="flex flex-col items-center gap-2.5 text-center">
             <Avatar nome={paciente.nome} tamanho="grande" />
             <div>
@@ -91,7 +91,7 @@ export default async function ProntuarioPage({
           </div>
         </aside>
 
-        <section className="min-w-0 flex-1 bg-raiz-areia px-raiz-conteudo-x py-6">
+        <section className="w-full min-w-0 flex-1 ampla:w-auto bg-raiz-areia px-raiz-conteudo-x py-6">
           <Prontuario
             pacienteId={paciente.id}
             ativo={ativo}

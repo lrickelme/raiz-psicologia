@@ -30,7 +30,7 @@ function Cartao({
 export function CartoesReceita({ receita, semAtendimentos }: { receita: Receita; semAtendimentos: boolean }) {
   const { realizada, prevista, pendentes } = receita;
   return (
-    <div className="grid grid-cols-3 gap-3.5">
+    <div className="grid gap-3.5 ampla:grid-cols-3">
       <Cartao
         rotulo="Receita realizada"
         valor={formatarDinheiro(realizada)}

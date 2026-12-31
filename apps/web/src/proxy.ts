@@ -41,9 +41,10 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 export const config = {
   matcher: [
     {
-      // Fora: o BFF (a API responde 401 por conta própria), o login, os
+      // Fora: o BFF (a API responde 401 por conta própria), o login, a página
+      // offline (sem dados, guardada pelo service worker), os
       // assets do Next e arquivos com extensão.
-      source: "/((?!api/|login|_next/|.*\\.).*)",
+      source: "/((?!api/|login|offline$|_next/|.*\\.).*)",
       // Prefetch não é atividade: se renovasse a sessão, links visíveis na
       // tela a manteriam viva sozinha. O layout `(app)` barra a renderização
       // de prefetch sem sessão.

@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
+import { FALHA_DO_SERVIDOR, SEM_CONEXAO } from "@/lib/api-cliente";
 
 type ErrosCampo = { email?: string; senha?: string };
 type Problema = { detail?: string; campos?: { caminho: string; mensagem: string }[] };
 
-const FALHA_DE_REDE = "Não foi possível falar com o servidor. Tente de novo.";
 
 export function FormularioLogin({ destino }: { destino: string }) {
   const router = useRouter();
@@ -49,10 +49,10 @@ export function FormularioLogin({ destino }: { destino: string }) {
           Object.fromEntries(problema.campos.map((c) => [c.caminho, c.mensagem])),
         );
       } else {
-        setErroGeral(problema.detail ?? FALHA_DE_REDE);
+        setErroGeral(problema.detail ?? FALHA_DO_SERVIDOR);
       }
     } catch {
-      setErroGeral(FALHA_DE_REDE);
+      setErroGeral(SEM_CONEXAO);
     }
     setEnviando(false);
   }
