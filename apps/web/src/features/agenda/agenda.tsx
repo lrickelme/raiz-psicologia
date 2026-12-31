@@ -63,7 +63,7 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
 
   const filtros = (
     <>
-      <label className="flex min-h-11 items-center gap-2 text-raiz-rotulo text-raiz-texto-terciario ampla:min-h-0">
+      <label className="flex toque:min-h-11 items-center gap-2 text-raiz-rotulo text-raiz-texto-terciario">
         <input type="checkbox" checked={mostrarEncerrados} onChange={alternarEncerrados} className="accent-raiz-vinho" />
         Mostrar cancelados e remarcados
       </label>
@@ -98,7 +98,7 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
                     type="button"
                     aria-pressed={visao === v.valor}
                     onClick={() => escolherVisao(v.valor, telaAmpla)}
-                    className={`min-h-11 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ampla:min-h-0 ${
+                    className={`toque:min-h-11 rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${
                       visao === v.valor
                         ? "bg-raiz-superficie text-raiz-marrom shadow-raiz-segmento"
                         : "text-raiz-texto-terciario hover:text-raiz-marrom"
@@ -133,7 +133,7 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
             <button
               type="button"
               onClick={() => setReferencia(hoje)}
-              className="min-h-11 rounded-[9px] border border-raiz-borda-forte bg-raiz-superficie px-3 py-1 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand ampla:min-h-0"
+              className="toque:min-h-11 rounded-[9px] border border-raiz-borda-forte bg-raiz-superficie px-3 py-1 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand"
             >
               Hoje
             </button>
@@ -168,6 +168,7 @@ export function Agenda({ visaoInicial, encerradosInicial, hojeServidor, abrirNov
             />
           ) : (
             <GradeHorarios
+              compacta={!telaAmpla}
               dias={dias}
               hoje={hoje}
               atendimentos={exibidos}

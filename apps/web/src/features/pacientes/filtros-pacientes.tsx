@@ -45,7 +45,7 @@ export function FiltrosPacientes({ busca, status }: { busca: string; status: Sta
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <label className="flex min-w-[240px] flex-1 items-center gap-2 rounded-full border-[1.5px] border-raiz-borda-forte bg-raiz-superficie px-4 py-2 focus-within:border-raiz-vinho">
+      <label className="flex min-w-[240px] flex-1 items-center gap-2 rounded-full border-[1.5px] border-raiz-borda-forte bg-raiz-superficie px-4 py-2 toque:py-0 focus-within:border-raiz-vinho">
         <svg
           aria-hidden
           width="16"
@@ -62,10 +62,12 @@ export function FiltrosPacientes({ busca, status }: { busca: string; status: Sta
         <span className="sr-only">Buscar por nome ou telefone</span>
         <input
           type="search"
+          enterKeyHint="search"
+          autoComplete="off"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           placeholder="Buscar por nome ou telefone"
-          className="w-full bg-transparent text-raiz-corpo text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none"
+          className="w-full bg-transparent toque:min-h-11 text-raiz-corpo text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none"
         />
       </label>
 
@@ -76,7 +78,7 @@ export function FiltrosPacientes({ busca, status }: { busca: string; status: Sta
             type="button"
             aria-pressed={status === opcao.valor}
             onClick={() => navegar(texto, opcao.valor)}
-            className={`rounded-full px-3.5 py-1.5 text-raiz-corpo-sm font-semibold transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 toque:min-h-11 text-raiz-corpo-sm font-semibold transition-colors ${
               status === opcao.valor
                 ? "bg-raiz-superficie text-raiz-marrom shadow-raiz-segmento"
                 : "text-raiz-texto-terciario hover:text-raiz-marrom"

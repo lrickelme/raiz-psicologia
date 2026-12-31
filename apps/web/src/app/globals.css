@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Onde se usa o dedo: tela estreita, e também o celular deitado ou o tablet, que passam de 768px. */
+@custom-variant toque (@media (width < theme(--breakpoint-ampla)) or (pointer: coarse));
+
 /*
  * Tokens do guia Raíz. Fonte da verdade: design-ref/TOKENS.md.
  * Nomes seguem openspec/project.md; entre parênteses, a variável do design-ref.

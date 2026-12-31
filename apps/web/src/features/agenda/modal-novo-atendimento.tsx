@@ -175,7 +175,7 @@ function Formulario({
             Conflito com {conflito.conflitante?.paciente} (
             {conflito.conflitante && faixaHoraria(conflito.conflitante.inicio, conflito.conflitante.fim)}).
           </span>
-          <button type="button" onClick={usarProximoLivre} className="self-start font-semibold underline">
+          <button type="button" onClick={usarProximoLivre} className="self-start text-left font-semibold underline toque:min-h-11">
             Usar o próximo horário livre: {dataLocal(conflito.proximoHorarioLivre.inicio) !== data && `${dataLocal(conflito.proximoHorarioLivre.inicio).split("-").reverse().join("/")} `}
             {faixaHoraria(conflito.proximoHorarioLivre.inicio, conflito.proximoHorarioLivre.fim)}
           </button>

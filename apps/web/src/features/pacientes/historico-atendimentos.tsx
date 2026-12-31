@@ -101,12 +101,12 @@ export function HistoricoAtendimentos({
               {(original || substituto) && (
                 <div className="flex flex-col gap-0.5 text-raiz-meta text-raiz-texto-terciario">
                   {original && (
-                    <a href={`#atendimento-${original.id}`} className="hover:text-raiz-vinho hover:underline">
+                    <a href={`#atendimento-${original.id}`} className="hover:text-raiz-vinho hover:underline toque:flex toque:min-h-11 toque:items-center">
                       ← Remarcação do atendimento de {quando(original)}
                     </a>
                   )}
                   {substituto && (
-                    <a href={`#atendimento-${substituto.id}`} className="hover:text-raiz-vinho hover:underline">
+                    <a href={`#atendimento-${substituto.id}`} className="hover:text-raiz-vinho hover:underline toque:flex toque:min-h-11 toque:items-center">
                       → Remarcado para {quando(substituto)}
                     </a>
                   )}
@@ -118,7 +118,7 @@ export function HistoricoAtendimentos({
               {evolucaoHref && a.status === "REALIZADO" && (
                 <Link
                   href={evolucaoHref(a.id)}
-                  className="self-start text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+                  className="inline-flex items-center self-start text-raiz-corpo-sm toque:min-h-11 font-semibold text-raiz-vinho hover:underline"
                 >
                   Registrar evolução
                 </Link>

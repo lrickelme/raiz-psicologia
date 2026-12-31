@@ -59,7 +59,7 @@ export function Modal({
               type="button"
               onClick={onFechar}
               aria-label="Fechar"
-              className="rounded-full px-2 text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
+              className="shrink-0 rounded-full px-2 toque:-my-2.5 toque:-mr-2.5 toque:size-11 text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
             >
               ✕
             </button>

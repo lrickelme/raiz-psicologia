@@ -16,7 +16,7 @@ import { formatarDinheiro } from "@/lib/formatar";
 export const dynamic = "force-dynamic";
 
 const botaoAgendar =
-  "inline-flex items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro";
+  "inline-flex toque:min-h-11 items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro";
 
 export default async function DashboardPage() {
   // Hoje de São Paulo, qualquer que seja o fuso do servidor (spec agenda).
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
                     <div className="min-w-0 flex-1 basis-40">
                       <Link
                         href={`/pacientes/${a.paciente.id}`}
-                        className="block truncate text-raiz-corpo font-semibold text-raiz-marrom hover:underline"
+                        className="block truncate text-raiz-corpo toque:-mt-2.5 toque:min-w-11 toque:py-3.5 font-semibold text-raiz-marrom hover:underline"
                       >
                         {a.paciente.nome}
                       </Link>

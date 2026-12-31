@@ -35,7 +35,12 @@ export function GradeMes({ compacta, dias, mesDeReferencia, hoje, atendimentos, 
   }
 
   return (
-    <div className="overflow-hidden rounded-raiz-card border border-raiz-borda bg-raiz-superficie">
+    <div
+      className={`overflow-hidden rounded-raiz-card border border-raiz-borda bg-raiz-superficie ${
+        // Abaixo de 360px, de borda a borda: com a margem, sete dias não chegam a 44px cada.
+        compacta ? "max-[22.5rem]:-mx-raiz-conteudo-x max-[22.5rem]:rounded-none max-[22.5rem]:border-x-0" : ""
+      }`}
+    >
       <div className="grid grid-cols-7 border-b border-raiz-borda bg-raiz-sand">
         {DIAS_CURTOS.map((d) => (
           <div key={d} className="py-2.5 text-center text-[12.5px] font-semibold text-raiz-marrom">

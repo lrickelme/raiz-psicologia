@@ -51,7 +51,7 @@ export default async function PacientesPage({ searchParams }: PageProps<"/pacien
         acoes={
           <Link
             href="/pacientes/novo"
-            className="inline-flex items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro"
+            className="inline-flex toque:min-h-11 items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro"
           >
             + Novo paciente
           </Link>

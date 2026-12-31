@@ -107,7 +107,7 @@ export function Quadro({ grupoInicial }: { grupoInicial: StatusTopico }) {
             <button
               type="button"
               onClick={() => setGestaoAberta(true)}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-raiz-borda-forte bg-raiz-superficie px-[13px] py-1.5 text-[12.5px] font-semibold text-raiz-marrom hover:bg-raiz-sand ampla:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho"
+              className="flex toque:min-h-11 items-center gap-2 rounded-full border border-raiz-borda-forte bg-raiz-superficie px-[13px] py-1.5 text-[12.5px] font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho"
             >
               <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
@@ -181,7 +181,7 @@ export function Quadro({ grupoInicial }: { grupoInicial: StatusTopico }) {
                   dados.totalConcluidos > 0 && (
                     <Link
                       href="/estudos/historico"
-                      className="inline-flex items-center self-center rounded-full max-ampla:min-h-11 px-3 py-1.5 text-raiz-meta text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
+                      className="inline-flex items-center self-center rounded-full toque:min-h-11 px-3 py-1.5 text-raiz-meta text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
                     >
                       {noHistorico > 0 ? `+ ${noHistorico} no histórico` : "Ver histórico"}
                     </Link>

@@ -79,11 +79,11 @@
 
 ## 7. Toque e acessibilidade
 
-- [ ] 7.1 Auditar e corrigir alvos abaixo de 44px em todas as rotas, por medição
-- [ ] 7.2 Auditar e corrigir qualquer ação ou informação essencial dependente de `hover`
-- [ ] 7.3 Confirmar que nenhuma operação exige arrastar, em nenhuma largura
-- [ ] 7.4 Teclado correto por tipo de campo em todos os formulários
-- [ ] 7.5 Teste automatizado de alvos tocáveis, medidos e não inspecionados
+- [x] 7.1 Auditar e corrigir alvos abaixo de 44px em todas as rotas, por medição
+- [x] 7.2 Auditar e corrigir qualquer ação ou informação essencial dependente de `hover`
+- [x] 7.3 Confirmar que nenhuma operação exige arrastar, em nenhuma largura
+- [x] 7.4 Teclado correto por tipo de campo em todos os formulários
+- [x] 7.5 Teste automatizado de alvos tocáveis, medidos e não inspecionados
 
 ## 8. Fechamento
 

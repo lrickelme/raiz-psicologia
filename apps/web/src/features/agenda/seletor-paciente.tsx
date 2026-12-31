@@ -35,7 +35,7 @@ export function SeletorPaciente({ selecionado, onSelecionar, erro }: Props) {
           <button
             type="button"
             onClick={() => onSelecionar(null)}
-            className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+            className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline toque:-my-2.5 toque:min-h-11 toque:min-w-11"
           >
             Trocar
           </button>
@@ -52,6 +52,8 @@ export function SeletorPaciente({ selecionado, onSelecionar, erro }: Props) {
       <input
         id={id}
         type="search"
+        enterKeyHint="search"
+        autoComplete="off"
         autoFocus
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
@@ -67,7 +69,7 @@ export function SeletorPaciente({ selecionado, onSelecionar, erro }: Props) {
             <button
               type="button"
               onClick={() => onSelecionar(p)}
-              className="flex w-full items-center justify-between gap-3 px-3.5 py-2 text-left hover:bg-raiz-areia focus-visible:bg-raiz-areia focus-visible:outline-none"
+              className="flex w-full items-center justify-between gap-3 px-3.5 py-2 toque:min-h-11 text-left hover:bg-raiz-areia focus-visible:bg-raiz-areia focus-visible:outline-none"
             >
               <span className="text-raiz-corpo text-raiz-marrom">{p.nome}</span>
               <span className="font-raiz-mono text-raiz-legenda text-raiz-texto-terciario">

@@ -64,7 +64,7 @@ export function MenuAcoes({ rotulo, grupos }: { rotulo: string; grupos: GrupoMen
         aria-controls={aberto ? menuId : undefined}
         onClick={() => setAberto((a) => !a)}
         onKeyDown={teclaNoGatilho}
-        className="flex size-6 max-ampla:size-11 items-center justify-center rounded-full text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom focus-visible:outline-2 focus-visible:outline-raiz-vinho"
+        className="flex size-6 toque:size-11 items-center justify-center rounded-full text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom focus-visible:outline-2 focus-visible:outline-raiz-vinho"
       >
         <span aria-hidden className="text-[15px] leading-none tracking-[-1px]">
           ⋯
@@ -101,7 +101,7 @@ export function MenuAcoes({ rotulo, grupos }: { rotulo: string; grupos: GrupoMen
                     fechar(true);
                     item.acao();
                   }}
-                  className="block w-full px-3.5 py-1.5 max-ampla:min-h-11 text-left text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand focus:bg-raiz-sand focus:outline-none"
+                  className="block w-full px-3.5 py-1.5 toque:min-h-11 text-left text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand focus:bg-raiz-sand focus:outline-none"
                 >
                   {item.rotulo}
                 </button>

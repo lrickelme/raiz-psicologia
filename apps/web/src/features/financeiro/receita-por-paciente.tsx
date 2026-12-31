@@ -24,7 +24,7 @@ const COLUNAS: { status: StatusAtendimento; rotulo: string }[] = [
 ];
 
 const botaoPagina =
-  "rounded-full border-[1.5px] border-raiz-borda-forte px-4 py-1.5 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand max-ampla:min-h-11 disabled:pointer-events-none disabled:opacity-40";
+  "rounded-full border-[1.5px] border-raiz-borda-forte px-4 py-1.5 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand toque:min-h-11 disabled:pointer-events-none disabled:opacity-40";
 
 type Linhas = { linhas: ReceitaPorPaciente[] };
 
@@ -32,7 +32,7 @@ function LinkPaciente({ paciente }: Pick<ReceitaPorPaciente, "paciente">) {
   return (
     <Link
       href={`/pacientes/${paciente.id}`}
-      className="flex min-h-11 min-w-0 items-center gap-[11px] rounded-raiz-campo hover:text-raiz-vinho focus-visible:outline-2 focus-visible:outline-raiz-vinho ampla:min-h-0"
+      className="flex toque:min-h-11 min-w-0 items-center gap-[11px] rounded-raiz-campo hover:text-raiz-vinho focus-visible:outline-2 focus-visible:outline-raiz-vinho"
     >
       <Avatar nome={paciente.nome} />
       <span className="min-w-0 text-raiz-corpo wrap-anywhere ampla:truncate font-semibold text-raiz-marrom">{paciente.nome}</span>

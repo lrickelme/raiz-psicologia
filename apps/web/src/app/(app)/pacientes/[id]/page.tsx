@@ -54,13 +54,13 @@ export default async function PacientePage({ params }: PageProps<"/pacientes/[id
             <AcoesSituacao paciente={paciente} />
             <Link
               href={linkProntuario}
-              className="inline-flex items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"
+              className="inline-flex toque:min-h-11 items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"
             >
               Abrir prontuário
             </Link>
             <Link
               href={`/pacientes/${paciente.id}/editar`}
-              className="inline-flex items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro"
+              className="inline-flex toque:min-h-11 items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro"
             >
               Editar dados
             </Link>
@@ -108,7 +108,7 @@ export default async function PacientePage({ params }: PageProps<"/pacientes/[id
             </p>
             <Link
               href={linkProntuario}
-              className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+              className="flex items-center text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline toque:-mb-2 toque:min-h-11"
             >
               Abrir prontuário →
             </Link>

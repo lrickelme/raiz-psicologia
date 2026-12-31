@@ -8,7 +8,7 @@ import {
   type DataLocal,
 } from "@raiz/shared";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AreaTexto } from "@/components/ui/area-texto";
 import { BadgeStatus } from "@/components/ui/badge-status";
 import { Botao } from "@/components/ui/botao";
@@ -86,6 +86,7 @@ function Conteudo({
   atendimentos: Atendimento[];
 }) {
   const transicao = useTransicao();
+  const esperaId = useId();
   const [motivo, setMotivo] = useState("");
   const [data, setData] = useState(destino?.data ?? dataLocal(atendimento.inicio));
   const [inicio, setInicio] = useState(
@@ -143,7 +144,7 @@ function Conteudo({
       <div className="flex items-center justify-between gap-3">
         <Link
           href={`/pacientes/${atendimento.paciente.id}`}
-          className="font-semibold text-raiz-marrom hover:underline"
+          className="font-semibold text-raiz-marrom hover:underline toque:-mt-2.5 toque:inline-flex toque:min-h-11 toque:min-w-11 toque:items-center"
         >
           {atendimento.paciente.nome}
         </Link>
@@ -160,6 +161,13 @@ function Conteudo({
     return (
       <div className="flex flex-col gap-4">
         {resumo}
+        {agendado && !terminou && (
+          <p id={esperaId} className="text-raiz-meta text-raiz-texto-terciario">
+            {comecou
+              ? "Dá para marcar como realizado depois do horário de término."
+              : "Dá para registrar falta a partir do horário de início, e marcar como realizado depois do término."}
+          </p>
+        )}
         {agendado ? (
           <div className="flex flex-wrap justify-end gap-2.5">
             <Botao variante="secundario" onClick={() => setModo("cancelar")}>Cancelar</Botao>
@@ -167,7 +175,7 @@ function Conteudo({
             <Botao
               variante="secundario"
               disabled={!comecou}
-              title={comecou ? undefined : "Disponível a partir do horário de início"}
+              aria-describedby={comecou ? undefined : esperaId}
               onClick={() => setModo("falta")}
             >
               Falta
@@ -175,7 +183,7 @@ function Conteudo({
             <Botao
               variante="sucesso"
               disabled={!terminou || transicao.isPending}
-              title={terminou ? undefined : "Disponível depois do horário de término"}
+              aria-describedby={terminou ? undefined : esperaId}
               onClick={() => executar({ acao: "realizar", id: atendimento.id })}
             >
               Marcar realizado
@@ -238,7 +246,7 @@ function Conteudo({
           <span className="font-semibold">Esse horário acabou de ser ocupado.</span>
           <button
             type="button"
-            className="self-start font-semibold underline"
+            className="self-start text-left font-semibold underline toque:min-h-11"
             onClick={() => {
               setData(dataLocal(conflito.proximoHorarioLivre.inicio));
               setInicio(horaLocal(conflito.proximoHorarioLivre.inicio));

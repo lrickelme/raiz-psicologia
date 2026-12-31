@@ -135,9 +135,12 @@ export type Posicionado = { atendimento: Atendimento; faixa: number; faixas: num
 
 /**
  * Faixas lado a lado para blocos que se cruzam. Atendimentos ativos nunca se
- * sobrepõem (constraint); isso só acontece com cancelados e remarcados à mostra.
+ * sobrepõem (constraint); isso acontece com cancelados e remarcados à mostra, ou
+ * com atendimentos curtos em sequência quando `minimoMin` os desenha mais altos
+ * que a duração.
  */
-export function emFaixas(atendimentos: Atendimento[]): Posicionado[] {
+export function emFaixas(atendimentos: Atendimento[], minimoMin = 0): Posicionado[] {
+  const fimVisivel = (a: Atendimento) => Math.max(Date.parse(a.fim), Date.parse(a.inicio) + minimoMin * 60_000);
   const ordenados = [...atendimentos].sort((a, b) => a.inicio.localeCompare(b.inicio));
   const saida: Posicionado[] = [];
   let grupo: Posicionado[] = [];
@@ -152,12 +155,12 @@ export function emFaixas(atendimentos: Atendimento[]): Posicionado[] {
     const inicio = Date.parse(atendimento.inicio);
     if (grupo.length && inicio >= fimDoGrupo) fecharGrupo();
     const ocupadas = new Set(
-      grupo.filter((p) => Date.parse(p.atendimento.fim) > inicio).map((p) => p.faixa),
+      grupo.filter((p) => fimVisivel(p.atendimento) > inicio).map((p) => p.faixa),
     );
     let faixa = 0;
     while (ocupadas.has(faixa)) faixa++;
     grupo.push({ atendimento, faixa, faixas: 1 });
-    fimDoGrupo = Math.max(fimDoGrupo, Date.parse(atendimento.fim));
+    fimDoGrupo = Math.max(fimDoGrupo, fimVisivel(atendimento));
   }
   if (grupo.length) fecharGrupo();
   return saida;

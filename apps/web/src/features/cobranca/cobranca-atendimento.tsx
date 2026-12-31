@@ -161,7 +161,7 @@ export function AcaoCobranca({ atendimento }: { atendimento: Atendimento }) {
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="self-start text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+        className="self-start text-raiz-corpo-sm toque:min-h-11 font-semibold text-raiz-vinho hover:underline"
       >
         {atendimento.cobrancaDispensada ? "Ver dispensa de cobrança" : "Dispensar cobrança"}
       </button>

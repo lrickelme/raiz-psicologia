@@ -143,7 +143,7 @@ export function FormularioPaciente({ paciente }: { paciente?: Paciente }) {
               />
             )}
           />
-          <Campo rotulo="E-mail" type="email" erro={errors.email?.message} {...register("email")} />
+          <Campo rotulo="E-mail" type="email" autoComplete="off" erro={errors.email?.message} {...register("email")} />
           <Campo
             rotulo="Data de nascimento"
             type="date"
@@ -170,7 +170,7 @@ export function FormularioPaciente({ paciente }: { paciente?: Paciente }) {
         <div className="flex flex-wrap justify-end gap-2.5 pt-1">
           <Link
             href={paciente ? `/pacientes/${paciente.id}` : "/pacientes"}
-            className="inline-flex items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"
+            className="inline-flex toque:min-h-11 items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"
           >
             Cancelar
           </Link>
@@ -223,7 +223,7 @@ export function FormularioPaciente({ paciente }: { paciente?: Paciente }) {
               <Link
                 href={`/pacientes/${p.id}`}
                 target="_blank"
-                className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+                className="inline-flex shrink-0 items-center text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline toque:min-h-11"
               >
                 Ver perfil
               </Link>

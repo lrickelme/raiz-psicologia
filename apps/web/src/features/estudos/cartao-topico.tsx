@@ -38,7 +38,7 @@ export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
   const destinos = (Object.keys(NOME_COLUNA) as StatusTopico[]).filter((s) => s !== topico.status);
 
   const caixa = (
-    <label className="relative inline-flex shrink-0 cursor-pointer max-ampla:p-3">
+    <label className="relative inline-flex shrink-0 cursor-pointer toque:p-3">
       <input
         type="checkbox"
         // Invisível sobre a caixa desenhada, e não `sr-only`: o alvo de clique e toque é a caixa inteira.

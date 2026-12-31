@@ -157,7 +157,7 @@ function LinhaLabel({ label, primeira, ultima, onMover }: LinhaProps) {
 
   const emUso = emUsoServidor ?? label.emUso;
   const botao =
-    "rounded-full px-2.5 py-1 max-ampla:min-h-11 max-ampla:min-w-11 text-raiz-meta font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
+    "rounded-full px-2.5 py-1 toque:min-h-11 toque:min-w-11 text-raiz-meta font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
 
   if (modo === "editar") {
     return (
@@ -224,12 +224,12 @@ function LinhaLabel({ label, primeira, ultima, onMover }: LinhaProps) {
               <strong>“{label.nome}” está em uso por {plural(emUso)}</strong>, concluídos inclusive. Troque a
               prioridade desses tópicos antes de excluí-la.
             </p>
-            <button type="button" onClick={() => setModo("ver")} className="self-start font-semibold underline">
+            <button type="button" onClick={() => setModo("ver")} className="self-start font-semibold underline toque:min-h-11 toque:min-w-11">
               Entendi
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 rounded-raiz-campo bg-raiz-sand px-3.5 py-2.5 text-raiz-corpo-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-raiz-campo bg-raiz-sand px-3.5 py-2.5 text-raiz-corpo-sm">
             <span>Excluir a label “{label.nome}”?</span>
             <div className="flex gap-2">
               <Botao variante="secundario" onClick={() => setModo("ver")}>
@@ -327,9 +327,9 @@ function SeletorCor({
   return (
     <fieldset aria-invalid={erro ? true : undefined} className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-raiz-corpo-sm font-semibold text-raiz-marrom">Cor</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 toque:gap-y-0">
         {CORES_LABEL.map((cor) => (
-          <label key={cor} className="cursor-pointer">
+          <label key={cor} className="inline-flex cursor-pointer items-center justify-center toque:min-h-11 toque:min-w-11">
             <input
               type="radio"
               name="cor"

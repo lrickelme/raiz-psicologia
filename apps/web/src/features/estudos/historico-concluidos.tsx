@@ -32,7 +32,7 @@ export function HistoricoConcluidos({ pagina }: { pagina: number }) {
         acoes={
           <Link
             href="/estudos"
-            className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand ampla:min-h-0"
+            className="inline-flex toque:min-h-11 items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"
           >
             ← Voltar ao quadro
           </Link>

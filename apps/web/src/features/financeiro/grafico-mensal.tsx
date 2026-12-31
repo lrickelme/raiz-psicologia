@@ -130,7 +130,7 @@ export function GraficoMensal({
           </div>
 
           <details className="mt-3 text-raiz-corpo-sm">
-            <summary className="cursor-pointer max-ampla:py-3.5 font-semibold text-raiz-vinho">Ver valores por mês</summary>
+            <summary className="cursor-pointer toque:py-3.5 font-semibold text-raiz-vinho">Ver valores por mês</summary>
             <table className="mt-2 w-full">
               <caption className="sr-only">Receita realizada nos últimos 12 meses</caption>
               <thead>

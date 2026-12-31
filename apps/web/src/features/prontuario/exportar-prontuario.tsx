@@ -50,7 +50,7 @@ export function ExportarProntuario({ pacienteId }: { pacienteId: string }) {
         download
         onClick={exportar}
         aria-disabled={preparando || undefined}
-        className="inline-flex min-h-11 items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro aria-disabled:opacity-50 ampla:min-h-0"
+        className="inline-flex toque:min-h-11 items-center rounded-full bg-raiz-vinho px-5 py-[11px] text-raiz-corpo font-semibold text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro aria-disabled:opacity-50"
       >
         {preparando ? "Preparando PDF…" : pronto ? "Salvar ou compartilhar PDF" : "Exportar prontuário (PDF)"}
       </a>

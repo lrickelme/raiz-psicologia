@@ -26,6 +26,8 @@ import type { Selecao } from "./modal-atendimento";
 const ALTURA = (HORA_FINAL - HORA_INICIAL) * PX_POR_HORA;
 const MIN_POR_PX = 60 / PX_POR_HORA;
 const DURACAO_PADRAO = 50;
+/** Altura, em minutos, que dá 44px de alvo ao bloco por mais curto que seja o atendimento. */
+const MINIMO_TOQUE_MIN = 50;
 /** Deslocamento mínimo para um clique virar arraste. */
 const LIMIAR_PX = 4;
 /** No dedo, mover é rolar a página: além disto, o toque é descartado. */
@@ -54,6 +56,8 @@ type Gesto =
     };
 
 type Props = {
+  /** Tela estreita: nenhum bloco fica menor que o dedo. */
+  compacta: boolean;
   dias: DataLocal[];
   hoje: DataLocal;
   atendimentos: Atendimento[];
@@ -68,7 +72,8 @@ type Props = {
  * toque não há arraste: tocar abre o atendimento, e a remarcação está no modal.
  * Tudo em minutos de São Paulo, independentemente do fuso do navegador.
  */
-export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }: Props) {
+export function GradeHorarios({ compacta, dias, hoje, atendimentos, onNovo, onSelecionar }: Props) {
+  const minimoMin = compacta ? MINIMO_TOQUE_MIN : 0;
   const colunas = useRef<HTMLDivElement>(null);
   const rolagem = useRef<HTMLDivElement>(null);
   const [gesto, setGesto] = useState<Gesto | null>(null);
@@ -192,7 +197,7 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
       </div>
 
       <div ref={rolagem} className="ampla:max-h-[min(640px,calc(100dvh-260px))] ampla:overflow-y-auto">
-        <div className="relative ml-[54px] select-none" style={{ height: ALTURA }}>
+        <div className="relative ml-[54px] select-none" style={{ height: ALTURA + minimoMin / MIN_POR_PX }}>
           {horas.map((hora, i) => (
             <div key={hora}>
               <div
@@ -229,10 +234,11 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
                   onPointerCancel={() => setGesto(null)}
                   className={`relative flex-1 cursor-crosshair ${indice ? "border-l border-raiz-borda" : ""}`}
                 >
-                  {emFaixas(doDia).map(({ atendimento, faixa, faixas }) => {
+                  {emFaixas(doDia, minimoMin).map(({ atendimento, faixa, faixas }) => {
                     const arrastando =
                       gesto?.tipo === "arraste" && gesto.moveu && gesto.atendimento.id === atendimento.id;
-                    const altura = (duracaoMin(atendimento.inicio, atendimento.fim) * PX_POR_HORA) / 60;
+                    const duracao = Math.max(duracaoMin(atendimento.inicio, atendimento.fim), minimoMin);
+                    const altura = (duracao * PX_POR_HORA) / 60;
                     return (
                       <button
                         key={atendimento.id}
