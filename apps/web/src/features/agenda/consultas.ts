@@ -6,10 +6,11 @@ import { chamarApi } from "@/lib/api-cliente";
 
 export const chaveAtendimentos = ["atendimentos"] as const;
 
-export function useAtendimentos(de: DataLocal, ate: DataLocal) {
+export function useAtendimentos(de: DataLocal, ate: DataLocal, ativo = true) {
   return useQuery({
     queryKey: [...chaveAtendimentos, de, ate],
     queryFn: () => chamarApi<Atendimento[]>(`/atendimentos?de=${de}&ate=${ate}`),
+    enabled: ativo,
     placeholderData: (anteriores) => anteriores,
   });
 }

@@ -19,6 +19,15 @@ export const VISOES: { valor: Visao; rotulo: string }[] = [
   { valor: "mes", rotulo: "Mensal" },
 ];
 
+/**
+ * Sete colunas não cabem em tela estreita: a semanal vira diária, e a escolha
+ * feita ali não mexe na preferência salva (spec agenda).
+ */
+export function visaoNaLargura(preferida: Visao, ampla: boolean, escolhaEstreita: Visao | null): Visao {
+  if (ampla) return preferida;
+  return escolhaEstreita ?? (preferida === "semana" ? "dia" : preferida);
+}
+
 /** Preferências da agenda, gravadas por `lib/preferencia` e lidas no servidor. */
 export const COOKIE_VISAO = "raiz_agenda_visao";
 export const COOKIE_ENCERRADOS = "raiz_agenda_encerrados";

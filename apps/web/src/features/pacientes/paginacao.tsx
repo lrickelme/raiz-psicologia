@@ -13,7 +13,7 @@ export function Paginacao({ page, size, total, href }: PaginacaoProps) {
   if (paginas === 1) return null;
 
   const classe =
-    "rounded-full border-[1.5px] border-raiz-borda-forte px-4 py-1.5 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand";
+    "inline-flex min-h-11 items-center rounded-full border-[1.5px] border-raiz-borda-forte px-4 py-1.5 text-raiz-corpo-sm font-semibold text-raiz-marrom hover:bg-raiz-sand ampla:min-h-0";
   const inativo = "pointer-events-none opacity-40";
 
   return (

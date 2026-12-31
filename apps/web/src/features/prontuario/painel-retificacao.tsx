@@ -112,7 +112,7 @@ export function PainelRetificacao({ evolucao, retido, onBloquear, onRetificada, 
         </p>
       )}
 
-      <footer className="flex justify-end gap-2.5">
+      <footer className="flex flex-wrap justify-end gap-2.5">
         <Botao
           variante="secundario"
           disabled={gravando}

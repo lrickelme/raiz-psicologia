@@ -298,7 +298,7 @@ function FormularioLabel({ inicial, rotuloEnviar, onEnviar, onCancelar }: Formul
           {erros.geral}
         </p>
       )}
-      <div className="flex justify-end gap-2.5">
+      <div className="flex flex-wrap justify-end gap-2.5">
         {onCancelar && (
           <Botao variante="secundario" onClick={onCancelar}>
             Cancelar

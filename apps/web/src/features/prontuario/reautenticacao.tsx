@@ -69,7 +69,7 @@ export function ModalReautenticacao({ aberto, onEntrou }: ModalReautenticacaoPro
             {erro}
           </p>
         )}
-        <div className="flex justify-end gap-2.5">
+        <div className="flex flex-wrap justify-end gap-2.5">
           <Botao
             variante="secundario"
             onClick={() => {

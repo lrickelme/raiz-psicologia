@@ -17,6 +17,8 @@ const PONTO: Record<Atendimento["status"], string> = {
 };
 
 type Props = {
+  /** Em tela estreita cada dia mostra só a quantidade, e o dia inteiro é o botão. */
+  compacta: boolean;
   dias: DataLocal[];
   mesDeReferencia: string;
   hoje: DataLocal;
@@ -25,7 +27,7 @@ type Props = {
   onSelecionar: (selecao: Selecao) => void;
 };
 
-export function GradeMes({ dias, mesDeReferencia, hoje, atendimentos, onAbrirDia, onSelecionar }: Props) {
+export function GradeMes({ compacta, dias, mesDeReferencia, hoje, atendimentos, onAbrirDia, onSelecionar }: Props) {
   const porDia = new Map<DataLocal, Atendimento[]>();
   for (const a of atendimentos) {
     const dia = dataLocal(a.inicio);
@@ -51,25 +53,48 @@ export function GradeMes({ dias, mesDeReferencia, hoje, atendimentos, onAbrirDia
           const visiveis = ordenados.slice(0, POR_CELULA);
           const restantes = ordenados.length - visiveis.length;
           const foraDoMes = !dia.startsWith(mesDeReferencia);
+          const borda = `${i % 7 ? "border-l" : ""} ${i >= 7 ? "border-t" : ""} border-raiz-borda ${
+            foraDoMes ? "bg-raiz-areia/50" : ""
+          }`;
+          const numero = `rounded-full px-1.5 font-raiz-display text-raiz-corpo font-semibold ${
+            dia === hoje
+              ? "bg-raiz-vinho text-raiz-sobre-vinho"
+              : foraDoMes
+                ? "text-raiz-texto-inativo"
+                : "text-raiz-marrom"
+          }`;
+          const abrir = `Abrir ${dia.split("-").reverse().join("/")} na visão diária`;
+
+          if (compacta) {
+            const total = doDia.filter((a) => OCUPA[a.status]).length;
+            return (
+              <button
+                key={dia}
+                type="button"
+                onClick={() => onAbrirDia(dia)}
+                aria-label={`${abrir}, ${total} ${total === 1 ? "atendimento" : "atendimentos"}`}
+                className={`flex min-h-14 flex-col items-center gap-1 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-raiz-vinho ${borda}`}
+              >
+                <span className={numero}>{Number(dia.slice(8))}</span>
+                {total > 0 && (
+                  <span className="min-w-5 rounded-full bg-raiz-ambar-suave px-1.5 text-raiz-legenda font-semibold text-raiz-ambar-escuro">
+                    {total}
+                  </span>
+                )}
+              </button>
+            );
+          }
 
           return (
             <div
               key={dia}
-              className={`flex min-h-[112px] flex-col gap-1 p-1.5 ${i % 7 ? "border-l" : ""} ${
-                i >= 7 ? "border-t" : ""
-              } border-raiz-borda ${foraDoMes ? "bg-raiz-areia/50" : ""}`}
+              className={`flex min-h-[112px] flex-col gap-1 p-1.5 ${borda}`}
             >
               <button
                 type="button"
                 onClick={() => onAbrirDia(dia)}
-                aria-label={`Abrir ${dia.split("-").reverse().join("/")} na visão diária`}
-                className={`self-end rounded-full px-1.5 font-raiz-display text-raiz-corpo font-semibold hover:bg-raiz-sand ${
-                  dia === hoje
-                    ? "bg-raiz-vinho text-raiz-sobre-vinho hover:bg-raiz-vinho-escuro"
-                    : foraDoMes
-                      ? "text-raiz-texto-inativo"
-                      : "text-raiz-marrom"
-                }`}
+                aria-label={abrir}
+                className={`self-end ${numero} ${dia === hoje ? "hover:bg-raiz-vinho-escuro" : "hover:bg-raiz-sand"}`}
               >
                 {Number(dia.slice(8))}
               </button>

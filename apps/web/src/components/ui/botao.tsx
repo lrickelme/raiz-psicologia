@@ -24,7 +24,7 @@ export function Botao({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 font-raiz-corpo text-raiz-corpo font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho disabled:cursor-not-allowed disabled:opacity-50 ${variantes[variante]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 ampla:min-h-0 rounded-full px-5 font-raiz-corpo text-raiz-corpo font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho disabled:cursor-not-allowed disabled:opacity-50 ${variantes[variante]} ${className}`}
       {...props}
     />
   );

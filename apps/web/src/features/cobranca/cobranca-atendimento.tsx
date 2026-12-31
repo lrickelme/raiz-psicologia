@@ -108,7 +108,7 @@ export function CobrancaAtendimento({
           reversão ficam na trilha de auditoria.
         </p>
         {erro && <p role="alert" className="font-semibold text-raiz-vinho">{erro}</p>}
-        <div className="flex justify-end gap-2.5">
+        <div className="flex flex-wrap justify-end gap-2.5">
           <Botao variante="secundario" onClick={onVoltar}>Voltar</Botao>
           <Botao disabled={alterar.isPending} onClick={() => alterar.mutate(null)}>
             {alterar.isPending ? "Revertendo…" : "Reverter dispensa"}
@@ -138,7 +138,7 @@ export function CobrancaAtendimento({
         onChange={(e) => setMotivo(e.target.value)}
       />
       {erro && <p role="alert" className="font-semibold text-raiz-vinho">{erro}</p>}
-      <div className="flex justify-end gap-2.5">
+      <div className="flex flex-wrap justify-end gap-2.5">
         <Botao variante="secundario" onClick={onVoltar}>Voltar</Botao>
         <Botao type="submit" disabled={alterar.isPending || !motivo.trim()}>
           {alterar.isPending ? "Dispensando…" : "Dispensar cobrança"}

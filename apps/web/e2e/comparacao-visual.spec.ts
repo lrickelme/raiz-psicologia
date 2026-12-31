@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fimDoMes, hojeLocal, inicioDoMes, instanteLocal, somarDias, somarMeses } from "@raiz/shared";
 import { cadastrarPaciente, entrar } from "./apoio";
 
@@ -243,4 +243,46 @@ test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard
   await page.getByRole("button", { name: "Bloquear agora" }).click();
   await page.getByRole("heading", { name: "Tela bloqueada" }).waitFor();
   await capturar(page, "bloqueio");
+});
+
+test("agenda e pacientes contra as telas do design-ref", async ({ page }) => {
+  for (const tela of ["agenda", "pacientes"]) {
+    await page.goto(`${REFERENCIA}#${tela}`);
+    await page.waitForLoadState("networkidle");
+    await capturar(page, `referencia-${tela}`, true);
+  }
+  await entrar(page);
+  const nomes = ["Ana Beatriz de Albuquerque Cavalcanti Nogueira", "Bruno Sá", "Clara Dias"];
+  const amanha = somarDias(hojeLocal(), 1);
+  for (const [i, nome] of nomes.entries()) {
+    const { id } = await cadastrarPaciente(page, nome);
+    const inicio = instanteLocal(amanha, (9 + i) * 60);
+    const fim = new Date(inicio.getTime() + 50 * 60_000);
+    await page.request.post("/api/v1/atendimentos", {
+      data: { pacienteId: id, inicio: inicio.toISOString(), fim: fim.toISOString() },
+    });
+  }
+  await page.goto("/pacientes");
+  await capturar(page, "pacientes-lista");
+  await page.goto("/pacientes/novo");
+  await capturar(page, "pacientes-novo", true);
+
+  await page.goto("/agenda");
+  await capturar(page, "agenda-semanal");
+  await page.getByRole("button", { name: "Mensal" }).click();
+  await capturar(page, "agenda-mensal");
+  await page.getByRole("button", { name: "Diária", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo período" }).click();
+  await capturar(page, "agenda-diaria");
+  await page.getByRole("button", { name: /^Bruno Sá/ }).press("Enter");
+  await page.getByRole("button", { name: "Remarcar" }).click();
+  await capturar(page, "agenda-remarcar");
+  await page.getByLabel("Início").fill("15:00");
+  await page.getByLabel("Motivo").fill("Pedido do paciente: compromisso de trabalho no horário original.");
+  await page.getByRole("button", { name: "Confirmar remarcação" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/pacientes?busca=Bruno");
+  await page.getByRole("link", { name: /Bruno Sá/ }).click();
+  await expect(page.getByText(/Remarcado para/)).toBeVisible();
+  await capturar(page, "perfil-historico", true);
 });

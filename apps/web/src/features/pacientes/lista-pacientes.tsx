@@ -4,29 +4,29 @@ import { Avatar } from "@/components/ui/avatar";
 import { formatarDinheiro } from "@/lib/formatar";
 
 /**
- * Linhas em grid, não `<table>`: na change 06 cada linha vira cartão no
- * celular sem reescrever a marcação (project.md, desktop primeiro).
+ * Linhas em grid na tela ampla; abaixo de 768px, a mesma marcação vira um
+ * cartão por paciente, com o nome inteiro.
  */
 export function ListaPacientes({ pacientes }: { pacientes: Paciente[] }) {
   return (
-    <ul className="flex flex-col">
+    <ul className="flex flex-col gap-2.5 ampla:gap-0">
       <li
         aria-hidden
-        className="grid grid-cols-[1.6fr_1fr_0.8fr] gap-3 border-b-[1.5px] border-raiz-borda-forte py-2 text-raiz-legenda font-semibold tracking-[0.05em] text-raiz-texto-terciario uppercase"
+        className="hidden grid-cols-[1.6fr_1fr_0.8fr] gap-3 border-b-[1.5px] border-raiz-borda-forte py-2 text-raiz-legenda font-semibold tracking-[0.05em] text-raiz-texto-terciario uppercase ampla:grid"
       >
         <span>Paciente</span>
         <span>Telefone</span>
         <span className="text-right">Valor/atendimento</span>
       </li>
       {pacientes.map((paciente) => (
-        <li key={paciente.id} className="border-b border-raiz-borda last:border-b-0">
+        <li key={paciente.id} className="rounded-raiz-campo border border-raiz-borda ampla:rounded-none ampla:border-0 ampla:border-b ampla:last:border-b-0">
           <Link
             href={`/pacientes/${paciente.id}`}
-            className="grid grid-cols-[1.6fr_1fr_0.8fr] items-center gap-3 rounded-raiz-campo py-3 hover:bg-raiz-areia focus-visible:outline-2 focus-visible:outline-raiz-vinho"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-raiz-campo p-3 ampla:grid ampla:grid-cols-[1.6fr_1fr_0.8fr] ampla:px-0 hover:bg-raiz-areia focus-visible:outline-2 focus-visible:outline-raiz-vinho"
           >
-            <span className="flex min-w-0 items-center gap-[11px]">
+            <span className="flex w-full min-w-0 items-center gap-[11px]">
               <Avatar nome={paciente.nome} />
-              <span className="truncate text-raiz-corpo font-semibold text-raiz-marrom">
+              <span className="min-w-0 text-raiz-corpo font-semibold wrap-anywhere ampla:truncate text-raiz-marrom">
                 {paciente.nome}
               </span>
               {paciente.status === "ARQUIVADO" && (

@@ -21,7 +21,7 @@ export function Campo({
   const descricaoId = `${campoId}-descricao`;
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label
         htmlFor={campoId}
         className="text-raiz-corpo-sm font-semibold text-raiz-marrom"
@@ -35,7 +35,7 @@ export function Campo({
           [erro && erroId, descricao && descricaoId].filter(Boolean).join(" ") ||
           undefined
         }
-        className={`rounded-raiz-campo border-[1.5px] bg-raiz-superficie px-3.5 py-[11px] text-raiz-corpo text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none ${
+        className={`min-h-11 w-full min-w-0 rounded-raiz-campo border-[1.5px] bg-raiz-superficie px-3.5 py-[11px] text-raiz-corpo text-raiz-marrom placeholder:text-raiz-texto-terciario focus:outline-none ${
           erro
             ? "border-raiz-vinho"
             : "border-raiz-borda-forte focus:border-raiz-vinho"

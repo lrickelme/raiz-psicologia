@@ -26,8 +26,10 @@ import type { Selecao } from "./modal-atendimento";
 const ALTURA = (HORA_FINAL - HORA_INICIAL) * PX_POR_HORA;
 const MIN_POR_PX = 60 / PX_POR_HORA;
 const DURACAO_PADRAO = 50;
-/** Deslocamento mínimo para um toque virar arraste. */
+/** Deslocamento mínimo para um clique virar arraste. */
 const LIMIAR_PX = 4;
+/** No dedo, mover é rolar a página: além disto, o toque é descartado. */
+const LIMIAR_TOQUE_PX = 10;
 
 /** Cores dos blocos, do design-ref; encerrados aparecem esmaecidos. */
 const BLOCO: Record<Atendimento["status"], string> = {
@@ -39,7 +41,7 @@ const BLOCO: Record<Atendimento["status"], string> = {
 };
 
 type Gesto =
-  | { tipo: "selecao"; dia: DataLocal; ancora: number; atual: number }
+  | { tipo: "selecao"; dia: DataLocal; origemX: number; origemY: number; ancora: number; atual: number; toque: boolean }
   | {
       tipo: "arraste";
       atendimento: Atendimento;
@@ -62,7 +64,8 @@ type Props = {
 /**
  * Grade da visão diária e semanal. Arrastar no vazio seleciona um intervalo
  * para agendar; arrastar um atendimento agendado propõe a remarcação, que o
- * modal confirma pedindo o motivo (spec agenda, "Arrastar no calendário").
+ * modal confirma pedindo o motivo (spec agenda, "Arrastar no calendário"). Por
+ * toque não há arraste: tocar abre o atendimento, e a remarcação está no modal.
  * Tudo em minutos de São Paulo, independentemente do fuso do navegador.
  */
 export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }: Props) {
@@ -94,7 +97,15 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
     evento.currentTarget.setPointerCapture(evento.pointerId);
     const { dia, minutos } = posicao(evento);
     const ancora = limitar(Math.floor(minutos / PASSO_MIN) * PASSO_MIN);
-    setGesto({ tipo: "selecao", dia, ancora, atual: ancora });
+    setGesto({
+      tipo: "selecao",
+      dia,
+      origemX: evento.clientX,
+      origemY: evento.clientY,
+      ancora,
+      atual: ancora,
+      toque: evento.pointerType === "touch",
+    });
   }
 
   function iniciarArraste(evento: EventoPonteiro<HTMLButtonElement>, atendimento: Atendimento) {
@@ -117,14 +128,17 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
 
   function mover(evento: EventoPonteiro) {
     if (!gesto) return;
+    const distancia = Math.hypot(evento.clientX - gesto.origemX, evento.clientY - gesto.origemY);
+    if (evento.pointerType === "touch") {
+      if (distancia > LIMIAR_TOQUE_PX) setGesto(null);
+      return;
+    }
     const { dia, minutos } = posicao(evento);
     if (gesto.tipo === "selecao") {
       setGesto({ ...gesto, atual: limitar(arredondarPasso(minutos)) });
       return;
     }
-    const moveu =
-      gesto.moveu ||
-      Math.hypot(evento.clientX - gesto.origemX, evento.clientY - gesto.origemY) > LIMIAR_PX;
+    const moveu = gesto.moveu || distancia > LIMIAR_PX;
     if (!moveu || gesto.atendimento.status !== "AGENDADO") return;
     const duracao = duracaoMin(gesto.atendimento.inicio, gesto.atendimento.fim);
     setGesto({
@@ -161,7 +175,7 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
   const horas = Array.from({ length: HORA_FINAL - HORA_INICIAL }, (_, i) => HORA_INICIAL + i);
 
   return (
-    <div className="overflow-hidden rounded-raiz-card border border-raiz-borda bg-raiz-superficie">
+    <div className="isolate overflow-hidden rounded-raiz-card border border-raiz-borda bg-raiz-superficie">
       <div className="flex border-b border-raiz-borda bg-raiz-sand pl-[54px]">
         {dias.map((dia) => (
           <div
@@ -177,7 +191,7 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
         ))}
       </div>
 
-      <div ref={rolagem} className="max-h-[min(640px,calc(100dvh-260px))] overflow-y-auto">
+      <div ref={rolagem} className="ampla:max-h-[min(640px,calc(100dvh-260px))] ampla:overflow-y-auto">
         <div className="relative ml-[54px] select-none" style={{ height: ALTURA }}>
           {horas.map((hora, i) => (
             <div key={hora}>
@@ -194,7 +208,15 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
             </div>
           ))}
 
-          <div ref={colunas} className="absolute inset-0 flex">
+          <div
+            ref={colunas}
+            className="absolute inset-0 flex"
+            // O modal abre ao soltar o dedo; o clique que o navegador gera em
+            // seguida cairia num botão dele, como "Marcar realizado".
+            onTouchEnd={(e) => {
+              if (e.cancelable) e.preventDefault();
+            }}
+          >
             {dias.map((dia, indice) => {
               const doDia = atendimentos.filter((a) => dataLocal(a.inicio) === dia);
               return (
@@ -247,7 +269,7 @@ export function GradeHorarios({ dias, hoje, atendimentos, onNovo, onSelecionar }
                     );
                   })}
 
-                  {gesto?.tipo === "selecao" && gesto.dia === dia && (
+                  {gesto?.tipo === "selecao" && !gesto.toque && gesto.dia === dia && (
                     <Fantasma
                       inicioMin={Math.min(gesto.ancora, gesto.atual)}
                       fimMin={

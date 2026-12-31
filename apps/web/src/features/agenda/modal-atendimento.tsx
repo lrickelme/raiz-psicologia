@@ -211,8 +211,8 @@ function Conteudo({
     <form onSubmit={confirmar} noValidate className="flex flex-col gap-4">
       {resumo}
       {modo === "remarcar" && (
-        <div className="grid grid-cols-[1.4fr_1fr_1fr] items-end gap-3">
-          <Campo rotulo="Nova data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+        <div className="grid grid-cols-2 items-end gap-3 ampla:grid-cols-[1.4fr_1fr_1fr]">
+          <Campo className="col-span-2 ampla:col-span-1" rotulo="Nova data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
           <Campo rotulo="Início" type="time" step={900} value={inicio} onChange={(e) => setInicio(e.target.value)} />
           <div className="pb-[11px] font-raiz-mono text-raiz-meta text-raiz-texto-terciario">
             até {novoFim ? horaLocal(novoFim) : "—"} ({duracao} min)
@@ -251,7 +251,7 @@ function Conteudo({
       )}
       {erro && <p role="alert" className="font-semibold text-raiz-vinho">{erro}</p>}
 
-      <div className="flex justify-end gap-2.5">
+      <div className="flex flex-wrap justify-end gap-2.5">
         <Botao variante="secundario" onClick={destino ? onFechar : () => setModo("detalhe")}>
           Voltar
         </Botao>

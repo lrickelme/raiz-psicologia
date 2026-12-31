@@ -43,16 +43,16 @@
 
 ## 4. Agenda e pacientes
 
-- [ ] 4.1 Colapso da visão semanal para diária abaixo de 768px, preservando a preferência; a mensal continua disponível
-- [ ] 4.2 Visão mensal em tela estreita com indicador de quantidade e toque abrindo o dia
-- [ ] 4.3 Navegação entre dias por controle tocável, sem depender de gesto
-- [ ] 4.4 Reagendar por toque: seletor de data e hora, mesmo encadeamento e validações do arrastar
-- [ ] 4.5 Listagem de pacientes em cards abaixo de 768px, sem omitir nome nem telefone
-- [ ] 4.6 Perfil do paciente e histórico de atendimentos em tela estreita
-- [ ] 4.7 Formulários de paciente com teclado correto por campo e campo focado acima do teclado
-- [ ] 4.8 Teste: reagendar por toque produz o mesmo resultado que arrastar
-- [ ] 4.9 Teste: agenda em 390px exibe a diária e devolve a semanal em 1280px
-- [ ] 4.10 Comparação visual em 390px e em 1280px
+- [x] 4.1 Colapso da visão semanal para diária abaixo de 768px, preservando a preferência; a mensal continua disponível
+- [x] 4.2 Visão mensal em tela estreita com indicador de quantidade e toque abrindo o dia
+- [x] 4.3 Navegação entre dias por controle tocável, sem depender de gesto
+- [x] 4.4 Reagendar por toque: seletor de data e hora, mesmo encadeamento e validações do arrastar
+- [x] 4.5 Listagem de pacientes em cards abaixo de 768px, sem omitir nome nem telefone
+- [x] 4.6 Perfil do paciente e histórico de atendimentos em tela estreita
+- [x] 4.7 Formulários de paciente com teclado correto por campo e campo focado acima do teclado
+- [x] 4.8 Teste: reagendar por toque produz o mesmo resultado que arrastar
+- [x] 4.9 Teste: agenda em 390px exibe a diária e devolve a semanal em 1280px
+- [x] 4.10 Comparação visual em 390px e em 1280px
 
 ## 5. Prontuário
 

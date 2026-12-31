@@ -127,7 +127,7 @@ function Formulario({ topico, labels, onFechar }: { topico?: Topico; labels: Lab
         </p>
       )}
 
-      <div className="flex justify-end gap-2.5">
+      <div className="flex flex-wrap justify-end gap-2.5">
         <Botao variante="secundario" onClick={onFechar}>
           Cancelar
         </Botao>

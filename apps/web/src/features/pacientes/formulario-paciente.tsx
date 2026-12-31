@@ -117,7 +117,7 @@ export function FormularioPaciente({ paciente }: { paciente?: Paciente }) {
   return (
     <>
       <form onSubmit={handleSubmit(enviar)} noValidate className="flex flex-col gap-4">
-        <Campo rotulo="Nome completo" autoFocus={!paciente} erro={errors.nome?.message} {...register("nome")} />
+        <Campo rotulo="Nome completo" autoCapitalize="words" autoComplete="off" autoFocus={!paciente} erro={errors.nome?.message} {...register("nome")} />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
           <Campo
             rotulo="Valor da consulta (R$)"
@@ -167,7 +167,7 @@ export function FormularioPaciente({ paciente }: { paciente?: Paciente }) {
           </p>
         )}
 
-        <div className="flex justify-end gap-2.5 pt-1">
+        <div className="flex flex-wrap justify-end gap-2.5 pt-1">
           <Link
             href={paciente ? `/pacientes/${paciente.id}` : "/pacientes"}
             className="inline-flex items-center rounded-full border-[1.5px] border-raiz-borda-forte px-5 py-[10px] text-raiz-corpo font-semibold text-raiz-marrom hover:bg-raiz-sand"

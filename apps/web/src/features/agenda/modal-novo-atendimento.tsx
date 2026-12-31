@@ -135,8 +135,8 @@ function Formulario({
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <SeletorPaciente selecionado={paciente} onSelecionar={escolherPaciente} erro={erros.pacienteId} />
-      <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3">
-        <Campo rotulo="Data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+      <div className="grid grid-cols-2 gap-3 ampla:grid-cols-[1.4fr_1fr_1fr]">
+        <Campo className="col-span-2 ampla:col-span-1" rotulo="Data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
         <Campo
           rotulo="Início"
           type="time"
@@ -185,7 +185,7 @@ function Formulario({
         <p role="alert" className="font-semibold text-raiz-vinho">{erros.geral}</p>
       )}
 
-      <div className="flex justify-end gap-2.5">
+      <div className="flex flex-wrap justify-end gap-2.5">
         <Botao variante="secundario" onClick={onFechar}>Cancelar</Botao>
         <Botao type="submit" disabled={criar.isPending}>
           {criar.isPending ? "Agendando…" : "Agendar"}

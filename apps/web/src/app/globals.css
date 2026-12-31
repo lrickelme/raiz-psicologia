@@ -80,6 +80,12 @@
   :root {
     --spacing-raiz-conteudo-x: 1rem;
   }
+  /* Abaixo de 16px o Safari do iPhone amplia a página ao focar o campo. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
   /* O item focado pelo teclado não fica atrás da navegação inferior. */
   html {
     scroll-padding-bottom: 5rem;
