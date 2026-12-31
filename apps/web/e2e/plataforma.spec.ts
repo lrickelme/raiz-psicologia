@@ -61,10 +61,10 @@ test("shell: navegação inferior abaixo de 768px, sidebar a partir dele", async
   }
 });
 
-test("shell: alvos da navegação e a saída têm 44px, em 320px", async ({ page }) => {
+test("shell: alvos da navegação, do bloqueio e da saída têm 44px, em 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  const alvos = [...(await nav(page).getByRole("link").all()), page.getByRole("button", { name: "Sair" })];
-  expect(alvos).toHaveLength(7);
+  const alvos = [...(await nav(page).getByRole("link").all()), page.getByRole("button", { name: "Bloquear agora" }), page.getByRole("button", { name: "Sair" })];
+  expect(alvos).toHaveLength(8);
   for (const alvo of alvos) {
     const { width, height } = (await alvo.boundingBox())!;
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);

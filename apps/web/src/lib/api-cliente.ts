@@ -1,3 +1,5 @@
+import { acompanharBloqueio } from "@/lib/bloqueio";
+
 export type CampoInvalido = { caminho: string; mensagem: string };
 
 /** Erro da API em RFC 7807, com os campos inválidos quando é um 422. */
@@ -27,7 +29,8 @@ type OpcoesChamada = Omit<RequestInit, "body"> & {
 
 /**
  * Chamada à API pelo BFF, a partir do navegador. Sessão vencida leva ao login
- * com navegação completa, para não sobrar estado em memória.
+ * com navegação completa, para não sobrar estado em memória; sessão bloqueada,
+ * à tela de bloqueio.
  */
 export async function chamarApi<T>(
   caminho: string,
@@ -48,6 +51,7 @@ export async function chamarApi<T>(
     const de = `${window.location.pathname}${window.location.search}`;
     window.location.replace(`/login?de=${encodeURIComponent(de)}`);
   }
+  if (resposta.status === 423) acompanharBloqueio();
   if (resposta.status === 204) return undefined as T;
 
   const dados = await resposta.json().catch(() => ({}));

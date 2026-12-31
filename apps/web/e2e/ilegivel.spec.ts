@@ -1,17 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { CONTEUDO_ILEGIVEL } from "@raiz/shared";
-import { cadastrarPaciente, entrar } from "./apoio";
-
-/** A API não grava valor ilegível; só por SQL dá para produzir um. */
-function sql(comando: string) {
-  execFileSync("npx", ["prisma", "db", "execute", "--stdin", "--url", process.env.E2E_DATABASE_URL!], {
-    cwd: join(__dirname, "../../api"),
-    input: comando,
-    stdio: ["pipe", "ignore", "inherit"],
-  });
-}
+import { cadastrarPaciente, entrar, sql } from "./apoio";
 
 test.beforeEach(async ({ page }) => {
   await entrar(page);

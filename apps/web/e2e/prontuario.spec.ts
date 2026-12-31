@@ -1,6 +1,4 @@
-import { COOKIE_SESSAO_EXPIRA } from "@raiz/shared";
 import { expect, test } from "@playwright/test";
-import { URL_WEB } from "./ambiente";
 import {
   abrirEditor,
   cadastrarPaciente,
@@ -70,27 +68,6 @@ test("401 durante a edição preserva o trecho posterior ao último salvamento",
   await expect(page.getByText(/Rascunho salvo às/)).toBeVisible();
   await expect(editor).toHaveValue(integral);
   expect(await rascunhoNoServidor(page, paciente.id)).toBe(integral);
-});
-
-test("aviso de expiração do shell cede ao editor em vez de ir ao login", async ({ page }) => {
-  const paciente = await cadastrarPaciente(page);
-  const editor = await abrirEditor(page, paciente.id);
-  const url = page.url();
-  await editor.fill("Texto em edição quando a contagem zera.");
-  await expect(page.getByText(/Rascunho salvo às/)).toBeVisible();
-
-  await page.context().addCookies([
-    {
-      name: COOKIE_SESSAO_EXPIRA,
-      value: encodeURIComponent(new Date(Date.now() - 1000).toISOString()),
-      url: URL_WEB,
-    },
-  ]);
-
-  await expect(page.getByRole("dialog", { name: "Sua sessão expirou" })).toBeVisible();
-  await page.waitForTimeout(1500);
-  expect(page.url()).toBe(url);
-  await expect(editor).toHaveValue("Texto em edição quando a contagem zera.");
 });
 
 test("nada de texto clínico em armazenamento do navegador após um 401", async ({ page, context }) => {

@@ -1,15 +1,20 @@
 "use client";
 
 import { ehIlegivel, TEXTO_EVOLUCAO_MAX, type Evolucao } from "@raiz/shared";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { ErroApi } from "@/lib/api-cliente";
+import { antesDeBloquear } from "@/lib/bloqueio";
 import { retificarEvolucao } from "./consultas";
 import { quando } from "./formatar";
-import { ModalReautenticacao, useSessaoDoEditor } from "./reautenticacao";
+import { ModalReautenticacao } from "./reautenticacao";
 
 type PainelRetificacaoProps = {
   evolucao: Evolucao;
+  /** Texto que estava no campo quando a tela foi bloqueada. */
+  retido?: string;
+  /** Guarda o texto em memória quando a tela vai ser bloqueada. */
+  onBloquear: (texto: string) => void;
   onRetificada: () => void;
   onCancelar: () => void;
 };
@@ -20,14 +25,19 @@ type PainelRetificacaoProps = {
  * versão vigente fica visível ao lado durante a escrita. Se ela está ilegível, o
  * campo abre vazio: não há texto a corrigir, só a reescrever.
  */
-export function PainelRetificacao({ evolucao, onRetificada, onCancelar }: PainelRetificacaoProps) {
+export function PainelRetificacao({ evolucao, retido, onBloquear, onRetificada, onCancelar }: PainelRetificacaoProps) {
   const campoId = useId();
   const inicial = ehIlegivel(evolucao.texto) ? "" : evolucao.texto;
-  const [texto, setTexto] = useState(inicial);
+  const [texto, setTexto] = useState(retido ?? inicial);
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const alterado = texto !== inicial;
-  const sessao = useSessaoDoEditor(alterado);
+  const [semSessao, setSemSessao] = useState(false);
+  const aoBloquear = useRef(() => {});
+  useEffect(() => {
+    aoBloquear.current = () => onBloquear(texto);
+  });
+  useEffect(() => antesDeBloquear(async () => aoBloquear.current()), []);
 
   async function gravar() {
     if (!texto.trim()) {
@@ -40,7 +50,7 @@ export function PainelRetificacao({ evolucao, onRetificada, onCancelar }: Painel
       await retificarEvolucao(evolucao.id, texto);
       onRetificada();
     } catch (falha) {
-      if (falha instanceof ErroApi && falha.status === 401) sessao.perdeuSessao();
+      if (falha instanceof ErroApi && falha.status === 401) setSemSessao(true);
       else setErro(falha instanceof Error ? falha.message : String(falha));
       setGravando(false);
     }
@@ -112,12 +122,12 @@ export function PainelRetificacao({ evolucao, onRetificada, onCancelar }: Painel
         >
           Cancelar
         </Botao>
-        <Botao onClick={gravar} disabled={gravando || !alterado || sessao.semSessao}>
+        <Botao onClick={gravar} disabled={gravando || !alterado || semSessao}>
           {gravando ? "Gravando…" : "Gravar retificação"}
         </Botao>
       </footer>
 
-      <ModalReautenticacao aberto={sessao.semSessao} onEntrou={sessao.reautenticou} />
+      <ModalReautenticacao aberto={semSessao} onEntrou={() => setSemSessao(false)} />
     </section>
   );
 }

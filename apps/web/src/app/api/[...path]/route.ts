@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sincronizarCookieExpira } from "@/features/auth/cookie-expira";
 import { API_INTERNAL_URL } from "@/lib/api-interna";
 
 /**
@@ -36,13 +35,11 @@ async function proxy(request: NextRequest, path: string[]): Promise<Response> {
   // proxy intermediário; `force-dynamic` só cobre o cache do próprio Next.
   responseHeaders.set("cache-control", "private, no-store");
 
-  const response = new NextResponse(upstream.body, {
+  return new NextResponse(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: responseHeaders,
   });
-  sincronizarCookieExpira(upstream, response);
-  return response;
 }
 
 type RouteParams = { params: Promise<{ path: string[] }> };

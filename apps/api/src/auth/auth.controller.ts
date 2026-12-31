@@ -9,8 +9,9 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import {
-  HEADER_SESSAO_EXPIRA,
+  desbloqueioSchema,
   loginSchema,
+  type DesbloqueioInput,
   type LoginInput,
   type SessaoCorrente,
 } from "@raiz/shared";
@@ -18,9 +19,10 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { AuditoriaService } from "../auditoria/auditoria.service";
 import { EventoAuditoria } from "../auditoria/eventos";
 import { ZodValidationPipe } from "../comum/zod-validation.pipe";
-import { COOKIE_SESSAO, OPCOES_COOKIE } from "./auth.constantes";
+import { COOKIE_SESSAO, OPCOES_COOKIE, SESSAO_VALIDADE_MS } from "./auth.constantes";
 import { AuthService } from "./auth.service";
 import { LoginRateLimitGuard } from "./login-rate-limit.guard";
+import { PermiteBloqueada } from "./permite-bloqueada.decorator";
 import { Publico } from "./publico.decorator";
 import { SessaoDaRequisicao } from "./requisicao-autenticada";
 import { SessaoStore, type SessaoComUsuario } from "./sessao.store";
@@ -43,9 +45,30 @@ export class AuthController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<void> {
     const token = await this.auth.login(dados, request.ip);
-    reply.setCookie(COOKIE_SESSAO, token, OPCOES_COOKIE);
+    // Dura o mesmo que a sessão: o aplicativo instalado perde cookie sem prazo ao fechar.
+    reply.setCookie(COOKIE_SESSAO, token, { ...OPCOES_COOKIE, maxAge: SESSAO_VALIDADE_MS / 1000 });
   }
 
+  @PermiteBloqueada()
+  @Post("bloquear")
+  @HttpCode(204)
+  async bloquear(@SessaoDaRequisicao() sessao: SessaoComUsuario): Promise<void> {
+    await this.sessoes.bloquear(sessao.id);
+  }
+
+  @PermiteBloqueada()
+  @UseGuards(LoginRateLimitGuard)
+  @Post("desbloquear")
+  @HttpCode(204)
+  async desbloquear(
+    @Body(new ZodValidationPipe(desbloqueioSchema)) { senha }: DesbloqueioInput,
+    @Req() request: FastifyRequest,
+    @SessaoDaRequisicao() sessao: SessaoComUsuario,
+  ): Promise<void> {
+    await this.auth.desbloquear(sessao, senha, request.ip);
+  }
+
+  @PermiteBloqueada()
   @Post("logout")
   @HttpCode(204)
   async logout(
@@ -61,14 +84,17 @@ export class AuthController {
       recursoTipo: "USUARIO",
       recursoId: sessao.usuario.id,
     });
-    // O guard anunciou a renovação antes de a sessão ser destruída aqui.
-    reply.removeHeader(HEADER_SESSAO_EXPIRA);
     reply.clearCookie(COOKIE_SESSAO, OPCOES_COOKIE);
   }
 
+  @PermiteBloqueada()
   @Get("sessao")
   sessao(@SessaoDaRequisicao() sessao: SessaoComUsuario): SessaoCorrente {
     const { id, nome, email } = sessao.usuario;
-    return { usuario: { id, nome, email }, expiraEm: sessao.expiraEm.toISOString() };
+    return {
+      usuario: { id, nome, email },
+      expiraEm: sessao.expiraEm.toISOString(),
+      bloqueada: sessao.bloqueadaEm !== null,
+    };
   }
 }

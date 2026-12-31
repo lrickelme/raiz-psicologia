@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { esquecerPendencia } from "@/lib/bloqueio";
 
 /**
  * Encerra a sessão no servidor e volta ao login por navegação completa, para
@@ -8,6 +9,7 @@ import { useState } from "react";
  */
 export async function sair(): Promise<void> {
   await fetch("/api/v1/auth/logout", { method: "POST" });
+  esquecerPendencia();
   window.location.replace("/login");
 }
 
@@ -24,7 +26,7 @@ export function BotaoSair() {
         setSaindo(true);
         void sair();
       }}
-      className="ml-auto flex size-11 ampla:size-[34px] shrink-0 items-center justify-center rounded-raiz-campo text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-areia disabled:opacity-50"
+      className="flex size-11 ampla:size-[34px] shrink-0 items-center justify-center rounded-raiz-campo text-raiz-texto-inativo hover:bg-raiz-linho-claro/12 hover:text-raiz-areia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-areia disabled:opacity-50"
     >
       <svg
         width={18}

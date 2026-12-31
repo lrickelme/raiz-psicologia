@@ -2,7 +2,7 @@
 
 import { ehIlegivel, type Evolucao, type RascunhoEvolucao } from "@raiz/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import {
   buscarRascunho,
@@ -16,6 +16,7 @@ import { quando } from "./formatar";
 import { ListaEvolucoes } from "./lista-evolucoes";
 import { ModalHistorico } from "./modal-historico";
 import { PainelRetificacao } from "./painel-retificacao";
+import { esquecer, reter, textoRetido } from "./texto-retido";
 
 type ProntuarioProps = {
   pacienteId: string;
@@ -27,14 +28,25 @@ type ProntuarioProps = {
 };
 
 type Edicao =
-  | { tipo: "nova"; rascunho: RascunhoEvolucao | null }
-  | { tipo: "retificacao"; evolucao: Evolucao }
+  | { tipo: "nova"; rascunho: RascunhoEvolucao | null; retido?: string }
+  | { tipo: "retificacao"; evolucao: Evolucao; retido?: string }
   | null;
+
+/** Depois de um bloqueio, o editor que estava aberto volta com o texto. */
+function edicaoRetida(pacienteId: string, atendimentoId: string | null): Edicao {
+  const retido = textoRetido(pacienteId, atendimentoId);
+  if (!retido) return null;
+  return retido.tipo === "nova"
+    ? { tipo: "nova", rascunho: null, retido: retido.texto }
+    : { tipo: "retificacao", evolucao: retido.evolucao, retido: retido.texto };
+}
 
 export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: ProntuarioProps) {
   const queryClient = useQueryClient();
   const atendimentoId = atendimento?.id ?? null;
-  const [edicao, setEdicao] = useState<Edicao>(null);
+  const [edicao, setEdicao] = useState<Edicao>(() => edicaoRetida(pacienteId, atendimentoId));
+  // Já está no editor; a cópia não precisa sobreviver a ele.
+  useEffect(() => esquecer(pacienteId, atendimentoId), [pacienteId, atendimentoId]);
   const [historicoDe, setHistoricoDe] = useState<string | null>(null);
 
   const evolucoes = useQuery({
@@ -51,6 +63,7 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
   const inicioPorId = new Map(Object.entries(atendimentos));
 
   function concluir() {
+    esquecer(pacienteId, atendimentoId);
     setEdicao(null);
     queryClient.setQueryData(chaves.rascunho(pacienteId, atendimentoId), null);
     void queryClient.invalidateQueries({ queryKey: chaves.evolucoes(pacienteId) });
@@ -136,6 +149,7 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
           pacienteId={pacienteId}
           atendimento={atendimento}
           rascunho={edicao.rascunho}
+          retido={edicao.retido}
           onGravada={concluir}
           onFechar={fecharEditor}
         />
@@ -143,6 +157,10 @@ export function Prontuario({ pacienteId, ativo, atendimentos, atendimento }: Pro
       {edicao?.tipo === "retificacao" && (
         <PainelRetificacao
           evolucao={edicao.evolucao}
+          retido={edicao.retido}
+          onBloquear={(texto) =>
+            reter(pacienteId, atendimentoId, { tipo: "retificacao", texto, evolucao: edicao.evolucao })
+          }
           onRetificada={() => {
             queryClient.removeQueries({ queryKey: chaves.historico(edicao.evolucao.id) });
             concluir();

@@ -239,4 +239,8 @@ test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard
   await capturar(page, "dashboard-lembretes", true);
   await page.getByRole("button", { name: "Recolher lembretes" }).click();
   await capturar(page, "dashboard-recolhido", true);
+
+  await page.getByRole("button", { name: "Bloquear agora" }).click();
+  await page.getByRole("heading", { name: "Tela bloqueada" }).waitFor();
+  await capturar(page, "bloqueio");
 });

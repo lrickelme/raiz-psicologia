@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { setTimeout as dormir } from "node:timers/promises";
 import {
+  ForbiddenException,
   Injectable,
   OnModuleInit,
   UnauthorizedException,
@@ -11,7 +12,7 @@ import { EventoAuditoria } from "../auditoria/eventos";
 import { LOGIN_PISO_MS } from "../comum/config";
 import { PrismaService } from "../prisma/prisma.service";
 import { gerarHashSenha, verificarSenha } from "./senha";
-import { SessaoStore } from "./sessao.store";
+import { SessaoStore, type SessaoComUsuario } from "./sessao.store";
 import { TentativasLogin } from "./tentativas-login";
 
 /** Mesma resposta para e-mail desconhecido e senha errada (spec auth). */
@@ -107,5 +108,32 @@ export class AuthService implements OnModuleInit {
       recursoId: usuario.id,
     });
     return token;
+  }
+
+  /**
+   * Reabre a sessão bloqueada, com o limite de tentativas e a trilha do login.
+   * A recusa é 403: 401 diria à interface que a sessão acabou.
+   */
+  async desbloquear(sessao: SessaoComUsuario, senha: string, ip: string): Promise<void> {
+    const { id, email, senhaHash } = sessao.usuario;
+    if (!(await verificarSenha(senhaHash, senha))) {
+      this.tentativas.registrarFalha(ip);
+      await this.auditoria.registrar({
+        tipoEvento: EventoAuditoria.LOGIN_FALHA,
+        ip,
+        detalhe: { email, desbloqueio: true },
+      });
+      throw new ForbiddenException({ error: "Senha incorreta", message: "Senha incorreta" });
+    }
+
+    this.tentativas.limpar(ip);
+    await this.sessoes.desbloquear(sessao.id);
+    await this.auditoria.registrar({
+      tipoEvento: EventoAuditoria.LOGIN_SUCESSO,
+      ip,
+      recursoTipo: "USUARIO",
+      recursoId: id,
+      detalhe: { desbloqueio: true },
+    });
   }
 }

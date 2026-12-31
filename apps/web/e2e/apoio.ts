@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import type { Paciente } from "@raiz/shared";
 import { CREDENCIAL } from "./ambiente";
@@ -39,4 +41,13 @@ export async function reautenticar(page: Page): Promise<void> {
   await modal.getByLabel("Senha").fill(CREDENCIAL.senha);
   await modal.getByRole("button", { name: "Entrar e continuar" }).click();
   await expect(modal).toBeHidden();
+}
+
+/** Para o estado que a API não deixa produzir: valor ilegível, sessão antiga. */
+export function sql(comando: string) {
+  execFileSync("npx", ["prisma", "db", "execute", "--stdin", "--url", process.env.E2E_DATABASE_URL!], {
+    cwd: join(__dirname, "../../api"),
+    input: comando,
+    stdio: ["pipe", "ignore", "inherit"],
+  });
 }

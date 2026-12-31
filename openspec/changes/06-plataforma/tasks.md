@@ -24,22 +24,22 @@
 
 ## 3. Sessão
 
-- [ ] 3.1 Migration em `sessao`: `ultimo_acesso_em` e `bloqueada_em`, encerrando as sessões abertas
-- [ ] 3.2 Validade absoluta de 7 dias desde o login, com cookie de mesma duração
-- [ ] 3.3 Bloqueio no servidor após 8 horas sem requisição autenticada
-- [ ] 3.4 `POST /auth/bloquear` e `POST /auth/desbloquear`, com limite de tentativas e auditoria do login
-- [ ] 3.5 API responde `423` a sessão bloqueada, exceto estado da sessão, desbloquear e sair
-- [ ] 3.6 Inatividade em primeiro plano de 30 minutos, contada no cliente por interação e registrada no servidor
-- [ ] 3.7 Tela de bloqueio que desmonta o conteúdo e descarta o cache de consultas; layout sem buscar dados quando bloqueado
-- [ ] 3.8 Editor salva o rascunho e retém o texto pendente em memória antes de bloquear
-- [ ] 3.9 Reautenticar devolve à rota em que estava, sem destruir a sessão
-- [ ] 3.10 Sair a partir do bloqueio destrói a sessão e expira o cookie
-- [ ] 3.11 Ação de bloquear agora, alcançável de qualquer tela, inclusive sem rede
-- [ ] 3.12 Aviso dois minutos antes do bloqueio por inatividade, com opção de continuar
-- [ ] 3.13 Teste: retomada após 8 horas exige reautenticação; após 2 horas, não
-- [ ] 3.14 Teste: validade absoluta de 7 dias exige login completo
-- [ ] 3.15 Teste: sessão bloqueada recebe `423`, e recarregar não desbloqueia
-- [ ] 3.16 Teste: bloqueio não deixa texto de evolução no DOM, e o texto não salvo volta após reautenticar
+- [x] 3.1 Migration em `sessao`: `ultimo_acesso_em` e `bloqueada_em`, encerrando as sessões abertas
+- [x] 3.2 Validade absoluta de 7 dias desde o login, com cookie de mesma duração
+- [x] 3.3 Bloqueio no servidor após 8 horas sem requisição autenticada
+- [x] 3.4 `POST /auth/bloquear` e `POST /auth/desbloquear`, com limite de tentativas e auditoria do login
+- [x] 3.5 API responde `423` a sessão bloqueada, exceto estado da sessão, desbloquear e sair
+- [x] 3.6 Inatividade em primeiro plano de 30 minutos, contada no cliente por interação e registrada no servidor
+- [x] 3.7 Tela de bloqueio que desmonta o conteúdo e descarta o cache de consultas; layout sem buscar dados quando bloqueado
+- [x] 3.8 Editor salva o rascunho e retém o texto pendente em memória antes de bloquear
+- [x] 3.9 Reautenticar devolve à rota em que estava, sem destruir a sessão
+- [x] 3.10 Sair a partir do bloqueio destrói a sessão e expira o cookie
+- [x] 3.11 Ação de bloquear agora, alcançável de qualquer tela, inclusive sem rede
+- [x] 3.12 Aviso dois minutos antes do bloqueio por inatividade, com opção de continuar
+- [x] 3.13 Teste: retomada após 8 horas exige reautenticação; após 2 horas, não
+- [x] 3.14 Teste: validade absoluta de 7 dias exige login completo
+- [x] 3.15 Teste: sessão bloqueada recebe `423`, e recarregar não desbloqueia
+- [x] 3.16 Teste: bloqueio não deixa texto de evolução no DOM, e o texto não salvo volta após reautenticar
 
 ## 4. Agenda e pacientes
 

@@ -4,13 +4,10 @@ import { z } from "zod";
 export const COOKIE_SESSAO = "raiz_sessao";
 
 /**
- * Header que a API devolve em toda resposta autenticada com o novo `expiraEm`.
- * O BFF o copia para `COOKIE_SESSAO_EXPIRA`, que não é `HttpOnly` e só carrega
- * o instante: é por ele que a interface sabe quando avisar da expiração, e
- * como o cookie é compartilhado, uma aba vê a renovação feita por outra.
+ * Bloqueio feito sem rede e ainda não registrado no servidor. Só um marcador,
+ * escrito pela interface e lido pelo proxy do Next.
  */
-export const HEADER_SESSAO_EXPIRA = "x-sessao-expira-em";
-export const COOKIE_SESSAO_EXPIRA = "raiz_sessao_expira";
+export const COOKIE_BLOQUEIO_PENDENTE = "raiz_bloqueio_pendente";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("E-mail inválido"),
@@ -19,9 +16,14 @@ export const loginSchema = z.object({
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
+export const desbloqueioSchema = loginSchema.pick({ senha: true });
+
+export type DesbloqueioInput = z.infer<typeof desbloqueioSchema>;
+
 /** Corpo de `GET /api/v1/auth/sessao`. */
 export type SessaoCorrente = {
   usuario: { id: string; nome: string; email: string };
-  /** ISO-8601. A interface usa para avisar quando a expiração se aproxima. */
+  /** ISO-8601: 7 dias após o login, com ou sem uso. */
   expiraEm: string;
+  bloqueada: boolean;
 };

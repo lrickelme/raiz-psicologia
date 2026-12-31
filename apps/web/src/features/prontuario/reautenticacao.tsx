@@ -1,34 +1,12 @@
 "use client";
 
 import { loginSchema } from "@raiz/shared";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Botao } from "@/components/ui/botao";
 import { Campo } from "@/components/ui/campo";
 import { Modal } from "@/components/ui/modal";
-import { protegerEdicao } from "@/features/auth/edicao-protegida";
 import { FALHA_DO_SERVIDOR, SEM_CONEXAO } from "@/lib/api-cliente";
 
-
-/**
- * Estado de sessão de um editor de prontuário. Enquanto `proteger` for
- * verdadeiro (há texto no editor), perder a sessão — por 401 numa chamada do
- * editor ou pelo aviso de expiração do shell — abre a reautenticação em vez
- * de navegar para o login.
- */
-export function useSessaoDoEditor(proteger: boolean) {
-  const [semSessao, setSemSessao] = useState(false);
-
-  useEffect(() => {
-    if (!proteger) return;
-    return protegerEdicao(() => setSemSessao(true));
-  }, [proteger]);
-
-  return {
-    semSessao,
-    perdeuSessao: () => setSemSessao(true),
-    reautenticou: () => setSemSessao(false),
-  };
-}
 
 type ModalReautenticacaoProps = {
   aberto: boolean;

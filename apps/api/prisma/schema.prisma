@@ -22,12 +22,16 @@ model Usuario {
 /// O cookie carrega um token aleatório; a tabela guarda só o SHA-256 dele,
 /// então um vazamento do banco não entrega sessões vivas.
 model Sessao {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  usuarioId String   @map("usuario_id") @db.Uuid
-  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  tokenHash String   @unique @map("token_hash")
-  expiraEm  DateTime @map("expira_em") @db.Timestamptz
-  criadoEm  DateTime @default(now()) @map("criado_em") @db.Timestamptz
+  id             String    @id @default(uuid(7)) @db.Uuid
+  usuarioId      String    @map("usuario_id") @db.Uuid
+  usuario        Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique @map("token_hash")
+  expiraEm       DateTime  @map("expira_em") @db.Timestamptz
+  criadoEm       DateTime  @default(now()) @map("criado_em") @db.Timestamptz
+  /// Base do bloqueio após 8 horas sem requisição.
+  ultimoAcessoEm DateTime  @default(now()) @map("ultimo_acesso_em") @db.Timestamptz
+  /// Preenchido enquanto bloqueada: a API responde 423 até a senha ser digitada.
+  bloqueadaEm    DateTime? @map("bloqueada_em") @db.Timestamptz
 
   @@index([expiraEm])
   @@map("sessao")

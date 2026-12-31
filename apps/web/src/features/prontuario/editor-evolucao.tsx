@@ -1,12 +1,14 @@
 "use client";
 
 import { horaLocal, TEXTO_EVOLUCAO_MAX, type RascunhoEvolucao } from "@raiz/shared";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Botao } from "@/components/ui/botao";
 import { ErroApi } from "@/lib/api-cliente";
+import { antesDeBloquear } from "@/lib/bloqueio";
 import { descartarRascunho, gravarEvolucao } from "./consultas";
 import { quando } from "./formatar";
-import { ModalReautenticacao, useSessaoDoEditor } from "./reautenticacao";
+import { ModalReautenticacao } from "./reautenticacao";
+import { esquecer, reter } from "./texto-retido";
 import { useRascunhoAutomatico, type SituacaoRascunho } from "./use-rascunho-automatico";
 
 type EditorEvolucaoProps = {
@@ -14,6 +16,8 @@ type EditorEvolucaoProps = {
   atendimento: { id: string; inicio: string } | null;
   /** Rascunho retomado, quando a profissional escolheu continuar. */
   rascunho: RascunhoEvolucao | null;
+  /** Texto que estava no editor quando a tela foi bloqueada. */
+  retido?: string;
   onGravada: () => void;
   onFechar: () => void;
 };
@@ -44,23 +48,37 @@ export function EditorEvolucao({
   pacienteId,
   atendimento,
   rascunho,
+  retido,
   onGravada,
   onFechar,
 }: EditorEvolucaoProps) {
   const campoId = useId();
-  const [texto, setTexto] = useState(rascunho?.texto ?? "");
+  const [texto, setTexto] = useState(retido ?? rascunho?.texto ?? "");
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const atendimentoId = atendimento?.id ?? null;
 
-  const sessao = useSessaoDoEditor(texto.trim().length > 0);
+  const [semSessao, setSemSessao] = useState(false);
   const auto = useRascunhoAutomatico({
     chave: { pacienteId, atendimentoId },
     texto,
     textoSalvo: rascunho?.texto ?? "",
-    ativo: !sessao.semSessao && !gravando,
-    aoPerderSessao: sessao.perdeuSessao,
+    ativo: !semSessao && !gravando,
+    aoPerderSessao: () => setSemSessao(true),
   });
+
+  // Bloquear desmonta o editor: o texto fica em memória, e o rascunho é salvo
+  // antes de o servidor passar a recusar.
+  const aoBloquear = useRef<() => Promise<unknown>>(async () => {});
+  useEffect(() => {
+    aoBloquear.current = async () => {
+      if (!texto.trim()) return;
+      reter(pacienteId, atendimentoId, { tipo: "nova", texto });
+      if (!gravando && auto.situacao !== "salvo") auto.salvarAgora();
+      await auto.descarregar();
+    };
+  });
+  useEffect(() => antesDeBloquear(() => aoBloquear.current()), []);
 
   async function gravar() {
     if (!texto.trim()) {
@@ -74,9 +92,11 @@ export function EditorEvolucao({
       // recriar o rascunho que ela consome.
       await auto.descarregar();
       await gravarEvolucao(pacienteId, texto, atendimentoId);
+      // Se a tela foi bloqueada com a gravação a caminho, o texto já não é preciso.
+      esquecer(pacienteId, atendimentoId);
       onGravada();
     } catch (falha) {
-      if (falha instanceof ErroApi && falha.status === 401) sessao.perdeuSessao();
+      if (falha instanceof ErroApi && falha.status === 401) setSemSessao(true);
       else setErro(falha instanceof Error ? falha.message : String(falha));
       setGravando(false);
     }
@@ -175,15 +195,15 @@ export function EditorEvolucao({
         <Botao variante="secundario" onClick={fechar} disabled={gravando}>
           Fechar e continuar depois
         </Botao>
-        <Botao onClick={gravar} disabled={gravando || sessao.semSessao}>
+        <Botao onClick={gravar} disabled={gravando || semSessao}>
           {gravando ? "Gravando…" : "Gravar evolução"}
         </Botao>
       </footer>
 
       <ModalReautenticacao
-        aberto={sessao.semSessao}
+        aberto={semSessao}
         onEntrou={() => {
-          sessao.reautenticou();
+          setSemSessao(false);
           // Reenvia o texto integral, inclusive o trecho posterior ao último
           // salvamento, que só existia aqui.
           auto.salvarAgora();
