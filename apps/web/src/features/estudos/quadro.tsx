@@ -7,11 +7,14 @@ import { AreaConteudo } from "@/components/shell/area-conteudo";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
 import { Botao } from "@/components/ui/botao";
 import { Carregando, Falha } from "@/features/financeiro/painel";
+import { salvarPreferencia } from "@/lib/preferencia";
 import { CartaoTopico, NOME_COLUNA, SELETOR_CONTROLE, type ControleCartao } from "./cartao-topico";
 import { Coluna } from "./coluna";
 import { useMover, useQuadro } from "./consultas";
 import { GestaoLabels } from "./gestao-labels";
 import { ModalTopico } from "./modal-topico";
+import { COOKIE_GRUPO } from "./preferencia";
+import { SeletorGrupo } from "./seletor-grupo";
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
@@ -41,13 +44,20 @@ function manterFocoNaOrigem(id: string, { origem, indice, controle }: OrigemFoco
   requestAnimationFrame(tentar);
 }
 
-export function Quadro() {
+export function Quadro({ grupoInicial }: { grupoInicial: StatusTopico }) {
   const quadro = useQuadro();
   const mover = useMover();
   // `null` fechado; sem tópico, criação.
   const [edicao, setEdicao] = useState<{ topico?: Topico } | null>(null);
   const [gestaoAberta, setGestaoAberta] = useState(false);
   const [anuncio, setAnuncio] = useState("");
+  /** Só importa em tela estreita; na ampla as três colunas aparecem. */
+  const [grupo, setGrupo] = useState(grupoInicial);
+
+  function escolherGrupo(novo: StatusTopico) {
+    setGrupo(novo);
+    salvarPreferencia(COOKIE_GRUPO, novo);
+  }
 
   const dados = quadro.data;
   const listas = dados && {
@@ -97,7 +107,7 @@ export function Quadro() {
             <button
               type="button"
               onClick={() => setGestaoAberta(true)}
-              className="flex items-center gap-2 rounded-full border border-raiz-borda-forte bg-raiz-superficie px-[13px] py-1.5 text-[12.5px] font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-raiz-borda-forte bg-raiz-superficie px-[13px] py-1.5 text-[12.5px] font-semibold text-raiz-marrom hover:bg-raiz-sand ampla:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-raiz-vinho"
             >
               <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
@@ -127,45 +137,59 @@ export function Quadro() {
         ) : !dados ? (
           <Carregando />
         ) : (
-          <div className="flex flex-col gap-5 pt-0.5 ampla:flex-row ampla:items-start">
-            <Coluna
-              status="A_ESTUDAR"
-              titulo={NOME_COLUNA.A_ESTUDAR}
-              marcador="bg-raiz-ambar"
-              contador={dados.aEstudar.length}
-              vazio="Nenhum tópico a estudar. Use “+ Novo tópico” para começar."
-              cartoes={cartoes(dados.aEstudar)}
-              onSoltar={soltarEm("A_ESTUDAR")}
+          <>
+            <SeletorGrupo
+              valor={grupo}
+              contagem={{
+                A_ESTUDAR: dados.aEstudar.length,
+                EM_ESTUDO: dados.emEstudo.length,
+                CONCLUIDO: dados.totalConcluidos,
+              }}
+              onEscolher={escolherGrupo}
             />
-            <Coluna
-              status="EM_ESTUDO"
-              titulo={NOME_COLUNA.EM_ESTUDO}
-              marcador="bg-raiz-vinho"
-              contador={dados.emEstudo.length}
-              vazio="Nada em estudo agora."
-              cartoes={cartoes(dados.emEstudo)}
-              onSoltar={soltarEm("EM_ESTUDO")}
-            />
-            <Coluna
-              status="CONCLUIDO"
-              titulo={NOME_COLUNA.CONCLUIDO}
-              marcador="bg-raiz-musgo"
-              contador={dados.totalConcluidos}
-              vazio="Nenhum tópico concluído ainda."
-              cartoes={cartoes(dados.concluidos)}
-              onSoltar={soltarEm("CONCLUIDO")}
-              rodape={
-                dados.totalConcluidos > 0 && (
-                  <Link
-                    href="/estudos/historico"
-                    className="self-center rounded-full px-3 py-1.5 text-raiz-meta text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
-                  >
-                    {noHistorico > 0 ? `+ ${noHistorico} no histórico` : "Ver histórico"}
-                  </Link>
-                )
-              }
-            />
-          </div>
+            <div className="flex flex-col gap-5 pt-0.5 ampla:flex-row">
+              <Coluna
+                status="A_ESTUDAR"
+                aVista={grupo === "A_ESTUDAR"}
+                titulo={NOME_COLUNA.A_ESTUDAR}
+                marcador="bg-raiz-ambar"
+                contador={dados.aEstudar.length}
+                vazio="Nenhum tópico a estudar. Use “+ Novo tópico” para começar."
+                cartoes={cartoes(dados.aEstudar)}
+                onSoltar={soltarEm("A_ESTUDAR")}
+              />
+              <Coluna
+                status="EM_ESTUDO"
+                aVista={grupo === "EM_ESTUDO"}
+                titulo={NOME_COLUNA.EM_ESTUDO}
+                marcador="bg-raiz-vinho"
+                contador={dados.emEstudo.length}
+                vazio="Nada em estudo agora."
+                cartoes={cartoes(dados.emEstudo)}
+                onSoltar={soltarEm("EM_ESTUDO")}
+              />
+              <Coluna
+                status="CONCLUIDO"
+                aVista={grupo === "CONCLUIDO"}
+                titulo={NOME_COLUNA.CONCLUIDO}
+                marcador="bg-raiz-musgo"
+                contador={dados.totalConcluidos}
+                vazio="Nenhum tópico concluído ainda."
+                cartoes={cartoes(dados.concluidos)}
+                onSoltar={soltarEm("CONCLUIDO")}
+                rodape={
+                  dados.totalConcluidos > 0 && (
+                    <Link
+                      href="/estudos/historico"
+                      className="inline-flex items-center self-center rounded-full max-ampla:min-h-11 px-3 py-1.5 text-raiz-meta text-raiz-texto-terciario hover:bg-raiz-sand hover:text-raiz-marrom"
+                    >
+                      {noHistorico > 0 ? `+ ${noHistorico} no histórico` : "Ver histórico"}
+                    </Link>
+                  )
+                }
+              />
+            </div>
+          </>
         )}
       </AreaConteudo>
 

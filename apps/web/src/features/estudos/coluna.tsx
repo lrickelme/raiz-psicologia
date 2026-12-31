@@ -8,6 +8,8 @@ type ColunaProps = {
   /** Classe de fundo do marcador, como no design-ref. */
   marcador: string;
   contador: number;
+  /** Escolhida no seletor: em tela estreita, só ela aparece. */
+  aVista: boolean;
   vazio: string;
   /** Um nó por cartão; vazio mostra o estado vazio. */
   cartoes: { id: string; no: ReactNode }[];
@@ -17,10 +19,11 @@ type ColunaProps = {
 };
 
 /**
- * As três colunas saem deste componente: na change 06 viram abas ou pilha
- * sem reescrever o cartão (design.md, "Frontend").
+ * As três colunas saem deste componente. Lado a lado na tela ampla; abaixo de
+ * 768px, uma por vez, com o título e o contador no seletor. Quem esconde é o
+ * CSS, para o primeiro quadro já sair certo.
  */
-export function Coluna({ status, titulo, marcador, contador, vazio, cartoes, rodape, onSoltar }: ColunaProps) {
+export function Coluna({ status, titulo, marcador, contador, aVista, vazio, cartoes, rodape, onSoltar }: ColunaProps) {
   const tituloId = useId();
   const [alvo, setAlvo] = useState(false);
 
@@ -47,11 +50,11 @@ export function Coluna({ status, titulo, marcador, contador, vazio, cartoes, rod
         setAlvo(false);
         onSoltar(evento.dataTransfer.getData(TIPO_ARRASTO));
       }}
-      className={`flex min-w-0 flex-1 flex-col gap-3 rounded-[13px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-raiz-vinho ${
+      className={`flex min-w-0 flex-1 flex-col gap-3 ${aVista ? "" : "max-ampla:hidden"} rounded-[13px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-raiz-vinho ${
         alvo ? "outline-2 outline-dashed outline-raiz-musgo" : ""
       }`}
     >
-      <header className="flex items-center gap-[9px] px-0.5">
+      <header className="flex items-center gap-[9px] px-0.5 max-ampla:sr-only">
         <span aria-hidden className={`size-[9px] rounded-[3px] ${marcador}`} />
         <h2 id={tituloId} className="font-raiz-display text-[15px] font-semibold text-raiz-marrom">
           {titulo}

@@ -15,7 +15,7 @@ function Acao(props: ComponentProps<"button">) {
   return (
     <button
       type="button"
-      className="rounded-full px-2 py-1 text-raiz-legenda font-semibold hover:bg-raiz-marrom/10 focus-visible:outline-2 focus-visible:outline-current"
+      className="rounded-full px-2 py-1 max-ampla:min-h-11 max-ampla:min-w-11 text-raiz-legenda font-semibold hover:bg-raiz-marrom/10 focus-visible:outline-2 focus-visible:outline-current"
       {...props}
     />
   );
@@ -102,6 +102,7 @@ export function CartaoLembrete({ lembrete, onAnunciar, onExcluido }: CartaoLembr
       ) : (
         <CampoLembrete
           rotulo={`Editar “${resumo}”`}
+          acao="Salvar"
           valor={rascunho}
           onValor={setRascunho}
           onConfirmar={salvar}

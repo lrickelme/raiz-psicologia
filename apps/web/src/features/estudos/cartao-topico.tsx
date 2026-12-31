@@ -31,15 +31,14 @@ type CartaoTopicoProps = {
 /**
  * Um cartão para os três estados. A caixa conclui (ou reabre para "Em
  * estudo"); o menu move para qualquer estado e edita. Arrastar entre colunas é
- * atalho de mouse: sem ele e sem `hover`, tudo funciona por teclado e, na
- * change 06, por toque.
+ * atalho de mouse: sem ele e sem `hover`, tudo funciona por teclado e por toque.
  */
 export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
   const concluido = topico.status === "CONCLUIDO";
   const destinos = (Object.keys(NOME_COLUNA) as StatusTopico[]).filter((s) => s !== topico.status);
 
   const caixa = (
-    <label className="relative inline-flex shrink-0 cursor-pointer">
+    <label className="relative inline-flex shrink-0 cursor-pointer max-ampla:p-3">
       <input
         type="checkbox"
         // Invisível sobre a caixa desenhada, e não `sr-only`: o alvo de clique e toque é a caixa inteira.
@@ -88,7 +87,7 @@ export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
       <article
         {...arrastavel}
         aria-label={topico.titulo}
-        className="flex cursor-grab items-center gap-2.5 rounded-[13px] border border-raiz-borda bg-raiz-areia px-3.5 py-[13px]"
+        className="flex cursor-grab items-center gap-2.5 rounded-[13px] border border-raiz-borda bg-raiz-areia px-3.5 py-[13px] max-ampla:gap-0 max-ampla:px-1 max-ampla:py-1.5"
       >
         {caixa}
         <div className="min-w-0 flex-1">
@@ -112,7 +111,7 @@ export function CartaoTopico({ topico, onMover, onEditar }: CartaoTopicoProps) {
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         {topico.label ? <PillLabel label={topico.label} /> : <span />}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 max-ampla:-my-3 max-ampla:-mr-3 max-ampla:gap-0">
           {menu}
           {caixa}
         </div>

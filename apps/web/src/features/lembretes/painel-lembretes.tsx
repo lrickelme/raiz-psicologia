@@ -65,6 +65,7 @@ export function PainelLembretes({ recolhidoInicial }: PainelLembretesProps) {
       <CampoLembrete
         ref={campo}
         rotulo="Novo lembrete"
+        acao="Anotar"
         placeholder="Escrever um novo lembrete…"
         valor={texto}
         onValor={setTexto}
@@ -108,7 +109,7 @@ export function PainelLembretes({ recolhidoInicial }: PainelLembretesProps) {
           aria-expanded={!recolhido}
           aria-controls={conteudoId}
           aria-label={recolhido ? "Mostrar lembretes" : "Recolher lembretes"}
-          className="rounded-full px-3 py-1.5 text-raiz-meta font-semibold text-raiz-texto-secundario hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho"
+          className="rounded-full px-3 py-1.5 max-ampla:min-h-11 text-raiz-meta font-semibold text-raiz-texto-secundario hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho"
         >
           {recolhido ? "Mostrar" : "Recolher"}
         </button>

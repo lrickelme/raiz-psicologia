@@ -157,7 +157,7 @@ function LinhaLabel({ label, primeira, ultima, onMover }: LinhaProps) {
 
   const emUso = emUsoServidor ?? label.emUso;
   const botao =
-    "rounded-full px-2.5 py-1 text-raiz-meta font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
+    "rounded-full px-2.5 py-1 max-ampla:min-h-11 max-ampla:min-w-11 text-raiz-meta font-semibold text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
 
   if (modo === "editar") {
     return (
@@ -174,45 +174,47 @@ function LinhaLabel({ label, primeira, ultima, onMover }: LinhaProps) {
 
   return (
     <li className="flex flex-col gap-2.5 p-3.5">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <PillLabel label={label} />
         <span className="flex-1 font-raiz-mono text-raiz-legenda text-raiz-texto-terciario">
           {label.emUso ? `em ${plural(label.emUso)}` : "sem tópicos"}
         </span>
-        {/* `aria-disabled`, e não `disabled`: o foco fica no botão depois de a linha chegar ao topo. */}
-        <button
-          type="button"
-          aria-label={`Subir ${label.nome}`}
-          aria-disabled={primeira}
-          onClick={() => !primeira && onMover(-1)}
-          className={botao}
-        >
-          ↑
-        </button>
-        <button
-          type="button"
-          aria-label={`Descer ${label.nome}`}
-          aria-disabled={ultima}
-          onClick={() => !ultima && onMover(1)}
-          className={botao}
-        >
-          ↓
-        </button>
-        <button type="button" aria-label={`Editar ${label.nome}`} onClick={() => setModo("editar")} className={botao}>
-          Editar
-        </button>
-        <button
-          type="button"
-          aria-label={`Excluir ${label.nome}`}
-          onClick={() => {
-            excluir.reset();
-            setEmUsoServidor(null);
-            setModo("excluir");
-          }}
-          className={`${botao} text-raiz-vinho`}
-        >
-          Excluir
-        </button>
+        <div className="flex items-center gap-3 max-ampla:w-full max-ampla:justify-between">
+          {/* `aria-disabled`, e não `disabled`: o foco fica no botão depois de a linha chegar ao topo. */}
+          <button
+            type="button"
+            aria-label={`Subir ${label.nome}`}
+            aria-disabled={primeira}
+            onClick={() => !primeira && onMover(-1)}
+            className={botao}
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            aria-label={`Descer ${label.nome}`}
+            aria-disabled={ultima}
+            onClick={() => !ultima && onMover(1)}
+            className={botao}
+          >
+            ↓
+          </button>
+          <button type="button" aria-label={`Editar ${label.nome}`} onClick={() => setModo("editar")} className={botao}>
+            Editar
+          </button>
+          <button
+            type="button"
+            aria-label={`Excluir ${label.nome}`}
+            onClick={() => {
+              excluir.reset();
+              setEmUsoServidor(null);
+              setModo("excluir");
+            }}
+            className={`${botao} text-raiz-vinho`}
+          >
+            Excluir
+          </button>
+        </div>
       </div>
 
       {modo === "excluir" &&

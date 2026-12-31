@@ -10,7 +10,7 @@ const OPCOES: { tipo: TipoPeriodo; rotulo: string }[] = [
 ];
 
 const seta =
-  "grid size-8 place-items-center rounded-full border-[1.5px] border-raiz-borda-forte text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho";
+  "grid size-8 shrink-0 max-ampla:size-11 place-items-center rounded-full border-[1.5px] border-raiz-borda-forte text-raiz-marrom hover:bg-raiz-sand focus-visible:outline-2 focus-visible:outline-raiz-vinho";
 
 /** Controle segmentado do design-ref, mais navegação para o período anterior e o seguinte. */
 export function FiltroPeriodo({
@@ -39,7 +39,7 @@ export function FiltroPeriodo({
               aria-checked={ativo}
               // Trocar o tipo mantém o ponto do calendário em que se está.
               onClick={() => onChange(periodo(opcao.tipo, valor.ref))}
-              className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${
+              className={`rounded-full px-3.5 py-1.5 max-ampla:min-h-11 text-[12.5px] font-semibold ${
                 ativo
                   ? "bg-raiz-superficie text-raiz-marrom shadow-raiz-segmento"
                   : "text-raiz-texto-terciario hover:text-raiz-marrom"
@@ -70,7 +70,7 @@ export function FiltroPeriodo({
         <button
           type="button"
           onClick={() => onChange(periodoPadrao(hoje))}
-          className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline"
+          className="text-raiz-corpo-sm font-semibold text-raiz-vinho hover:underline max-ampla:min-h-11"
         >
           Mês atual
         </button>

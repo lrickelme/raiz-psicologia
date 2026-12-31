@@ -118,9 +118,9 @@ test("nenhuma rota rola na horizontal em 320px", async ({ page }) => {
         .map((e) => `${e.tagName}.${e.getAttribute("class")?.slice(0, 80)}`);
       return { excesso: raiz.scrollWidth - innerWidth, culpados: culpados.slice(0, 6) };
     });
-    // Rolagem dentro de um contêiner (grade semanal, tabela) sai nas seções 4 e 6.
-    if (sobra.culpados.length) console.log(rota, sobra);
-    expect.soft(sobra.excesso, `${rota}: ${sobra.culpados.join(" | ")}`).toBeLessThanOrEqual(0);
+    expect.soft(sobra.excesso, rota).toBeLessThanOrEqual(0);
+    // Nem dentro de um contêiner que role por conta própria.
+    expect.soft(sobra.culpados, rota).toEqual([]);
   }
 });
 

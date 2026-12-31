@@ -143,6 +143,10 @@ test("financeiro contra a tela de financeiro do design-ref", async ({ page }) =>
   await page.getByRole("heading", { name: "Últimos 12 meses" }).waitFor();
   await page.getByText("Carregando…").first().waitFor({ state: "detached" });
   await capturar(page, "financeiro-mes", true);
+  await page.setViewportSize(ESTREITA);
+  await page.getByRole("list", { name: /Receita e atendimentos por paciente/ }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(SAIDA, "financeiro-cartoes-390.png") });
+  await page.setViewportSize(AMPLA);
 
   await page.getByRole("radio", { name: "Trimestre" }).click();
   await page.getByRole("button", { name: "Período anterior" }).click();
@@ -185,6 +189,13 @@ test("estudos contra a tela de estudos do design-ref", async ({ page }) => {
   await page.goto("/estudos");
   await page.getByText(/no histórico/).waitFor();
   await capturar(page, "estudos-quadro", true);
+  await page.setViewportSize(ESTREITA);
+  await page.getByRole("button", { name: /^Ações de/ }).first().click();
+  await page.screenshot({ path: join(SAIDA, "estudos-menu-390.png") });
+  await page.keyboard.press("Escape");
+  await page.getByRole("group", { name: "Agrupamento" }).getByRole("button", { name: /Concluídos/ }).click();
+  await page.screenshot({ path: join(SAIDA, "estudos-concluidos-390.png") });
+  await page.setViewportSize(AMPLA);
 
   await page.getByRole("button", { name: "+ Novo tópico" }).click();
   await page.getByLabel("Título").waitFor();

@@ -219,3 +219,27 @@ test.describe("lembretes", () => {
     expect(resposta.headers()["cache-control"]).toBe("private, no-store");
   });
 });
+
+test("em 390px: anotar e editar por botão, sem depender do Enter; recolhido continua recolhido", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const texto = `Pelo celular ${Date.now()}`;
+  const campo = page.getByLabel("Novo lembrete");
+  await campo.fill(texto);
+  await page.getByRole("button", { name: "Anotar" }).click();
+  await expect(page.getByRole("article", { name: `Lembrete: ${texto}` })).toBeVisible();
+  await expect(campo).toHaveValue("");
+  await expect(campo).toBeFocused();
+
+  await page.getByRole("button", { name: `Editar “${texto}”` }).click();
+  await page.getByRole("textbox", { name: `Editar “${texto}”` }).fill(`${texto} editado`);
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("article", { name: `Lembrete: ${texto} editado` })).toBeVisible();
+
+  await page.getByRole("button", { name: "Recolher lembretes" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Mostrar lembretes" })).toBeVisible();
+  await expect(page.getByText(texto)).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole("button", { name: "Mostrar lembretes" })).toBeVisible();
+});

@@ -66,16 +66,16 @@
 
 ## 6. Financeiro e estudos
 
-- [ ] 6.1 Cards no lugar da tabela de receita por paciente abaixo de 768px
-- [ ] 6.2 Gráficos legíveis em 390px, ou substituídos pela tabela de valores quando não couberem
-- [ ] 6.3 Filtro de período em tela estreita
-- [ ] 6.4 Quadro de estudos em seções empilhadas abaixo de 768px, com seletor e contagem dos três
-- [ ] 6.5 "A estudar" como agrupamento padrão em tela estreita
-- [ ] 6.6 Estado vazio por agrupamento, com o seletor continuando visível
-- [ ] 6.7 Mudança de status por menu em tela estreita, sem exigir arrastar
-- [ ] 6.8 Painel de lembretes em tela estreita, com o recolhimento preservado
-- [ ] 6.9 Teste: menu de status produz o mesmo resultado que arrastar
-- [ ] 6.10 Comparação visual em 390px e em 1280px
+- [x] 6.1 Cards no lugar da tabela de receita por paciente abaixo de 768px
+- [x] 6.2 Gráficos legíveis em 390px, ou substituídos pela tabela de valores quando não couberem
+- [x] 6.3 Filtro de período em tela estreita
+- [x] 6.4 Quadro de estudos em seções empilhadas abaixo de 768px, com seletor e contagem dos três
+- [x] 6.5 "A estudar" como agrupamento padrão em tela estreita
+- [x] 6.6 Estado vazio por agrupamento, com o seletor continuando visível
+- [x] 6.7 Mudança de status por menu em tela estreita, sem exigir arrastar
+- [x] 6.8 Painel de lembretes em tela estreita, com o recolhimento preservado
+- [x] 6.9 Teste: menu de status produz o mesmo resultado que arrastar
+- [x] 6.10 Comparação visual em 390px e em 1280px
 
 ## 7. Toque e acessibilidade
 

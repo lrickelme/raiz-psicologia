@@ -10,7 +10,7 @@ import { FiltroPeriodo } from "./filtro-periodo";
 import { GraficoMensal } from "./grafico-mensal";
 import { Carregando, Falha, Painel } from "./painel";
 import { ehPadrao, intervalo, lerDaUrl, mesesDoPeriodo, paraUrl, rotulo, type Periodo } from "./periodo";
-import { GraficoPorPaciente, TabelaPorPaciente } from "./receita-por-paciente";
+import { GraficoPorPaciente, ListaPorPaciente } from "./receita-por-paciente";
 
 /**
  * O filtro vive na URL (`?periodo=&ref=`) e muda por `history.pushState`: o
@@ -82,7 +82,7 @@ export function Financeiro({ hoje }: { hoje: DataLocal }) {
             <Falha mensagem={porPaciente.error.message} />
           ) : linhas ? (
             // Chave por período: a paginação volta à primeira página a cada filtro.
-            <TabelaPorPaciente key={`${de}-${ate}`} linhas={linhas} />
+            <ListaPorPaciente key={`${de}-${ate}`} linhas={linhas} />
           ) : (
             <Carregando />
           )}

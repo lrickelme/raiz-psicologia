@@ -204,3 +204,48 @@ test.describe("financeiro", () => {
     }
   });
 });
+
+test("em 390px: filtro inteiro na tela, cartões no lugar da tabela e valores ao lado das barras", async ({ page }) => {
+  const nome = "Francisca de Albuquerque Cavalcanti Vasconcelos";
+  const paciente = await cadastrarPaciente(page, nome);
+  // Um período só deste teste.
+  for (const [dia, acao] of [["2013-05-06", "realizar"], ["2013-05-13", "realizar"], ["2013-05-20", "falta"]]) {
+    const inicio = instanteLocal(dia, 9 * 60);
+    const criado = await page.request.post("/api/v1/atendimentos", {
+      data: {
+        pacienteId: paciente.id,
+        inicio: inicio.toISOString(),
+        fim: new Date(inicio.getTime() + 50 * 60_000).toISOString(),
+      },
+    });
+    const { id } = await criado.json();
+    await page.request.post(`/api/v1/atendimentos/${id}/${acao}`, { data: { motivo: "Não veio" } });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/financeiro?periodo=mes&ref=2013-04-01");
+  await expect(page.getByText("Nenhum atendimento no período.")).toBeVisible();
+  await page.getByRole("button", { name: "Período seguinte" }).click();
+
+  const cartoes = page.getByRole("list", { name: /Receita e atendimentos por paciente/ });
+  const deste = cartoes.getByRole("listitem").filter({ has: page.getByRole("link", { name: nome }) });
+  await expect(deste).toContainText(/450,00/);
+  await expect(deste).toContainText("Realizadas 2");
+  await expect(deste).toContainText("Faltas 1");
+  await expect(deste).not.toContainText("Canceladas");
+  await expect(page.getByRole("table", { name: /por paciente/ })).toHaveCount(0);
+  for (const controle of [
+    page.getByRole("radio", { name: "Trimestre" }),
+    page.getByRole("button", { name: "Período anterior" }),
+    page.getByRole("button", { name: "Período seguinte" }),
+    page.getByRole("button", { name: "Mês atual" }),
+  ]) {
+    const caixa = (await controle.boundingBox())!;
+    expect(caixa.x).toBeGreaterThanOrEqual(0);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(390);
+    expect(caixa.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole("row", { name: new RegExp(nome) })).toContainText(/450,00/);
+  await expect(cartoes).toHaveCount(0);
+});

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Label, Topico } from "@raiz/shared";
 import { entrar } from "./apoio";
 
@@ -23,6 +23,21 @@ async function criarTopico(page: Page, titulo: string, labelId?: string): Promis
 async function acao(page: Page, titulo: string, item: string) {
   await page.getByRole("button", { name: `Ações de “${titulo}”` }).click();
   await page.getByRole("menuitem", { name: item }).click();
+}
+
+/**
+ * Arrasta como se faz com o mouse, soltando na altura do próprio cartão. `dragTo`
+ * mira o centro da coluna e, com a lista longa, rolaria a página no meio do gesto.
+ */
+async function arrastar(page: Page, cartao: Locator, destino: Locator) {
+  await cartao.scrollIntoViewIfNeeded();
+  const origem = (await cartao.boundingBox())!;
+  const alvo = (await destino.boundingBox())!;
+  const y = origem.y + origem.height / 2;
+  await page.mouse.move(origem.x + 30, y);
+  await page.mouse.down();
+  await page.mouse.move(alvo.x + alvo.width / 2, y, { steps: 8 });
+  await page.mouse.up();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -184,16 +199,16 @@ test.describe("estudos", () => {
     });
 
     await page.goto("/estudos");
-    await cartao("A estudar").dragTo(coluna(page, "Em estudo"));
+    await arrastar(page, cartao("A estudar"), coluna(page, "Em estudo"));
     await expect(cartao("Em estudo")).toBeVisible();
     await page.reload();
     await expect(cartao("Em estudo")).toBeVisible();
 
-    await cartao("Em estudo").dragTo(coluna(page, "Concluídos"));
+    await arrastar(page, cartao("Em estudo"), coluna(page, "Concluídos"));
     await expect(cartao("Concluídos")).toBeVisible();
     await expect.poll(estado).toMatchObject({ status: "CONCLUIDO", concluidoEm: expect.any(String) });
 
-    await cartao("Concluídos").dragTo(coluna(page, "A estudar"));
+    await arrastar(page, cartao("Concluídos"), coluna(page, "A estudar"));
     await expect(cartao("A estudar")).toBeVisible();
     await page.reload();
     await expect(cartao("A estudar")).toBeVisible();
@@ -201,10 +216,124 @@ test.describe("estudos", () => {
     expect(movimentos.map((m) => JSON.parse(m).status)).toEqual(["EM_ESTUDO", "CONCLUIDO", "A_ESTUDAR"]);
 
     // Na própria coluna ou fora das colunas: nenhuma requisição.
-    await cartao("A estudar").dragTo(coluna(page, "A estudar"));
+    await arrastar(page, cartao("A estudar"), coluna(page, "A estudar"));
     await cartao("A estudar").dragTo(page.getByRole("heading", { name: "Conteúdos a estudar" }));
     await page.waitForTimeout(500);
     expect(movimentos).toHaveLength(3);
     await expect(cartao("A estudar")).toBeVisible();
+  });
+});
+
+test("com a lista longa, soltar ao lado do último cartão alcança a coluna curta", async ({ page }) => {
+  const marca = sufixo();
+  for (let i = 0; i < 14; i++) await criarTopico(page, `Lista longa ${i} ${marca}`);
+  const titulo = `Lista longa 13 ${marca}`;
+  await page.goto("/estudos");
+  const cartao = coluna(page, "A estudar").getByRole("article", { name: titulo });
+  await arrastar(page, cartao, coluna(page, "Em estudo"));
+  await expect(coluna(page, "Em estudo").getByRole("article", { name: titulo })).toBeVisible();
+});
+
+test.describe("estudos em 390px", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  const seletor = (page: Page) => page.getByRole("group", { name: "Agrupamento" }).getByRole("button");
+  const escolher = (page: Page, nome: string) => seletor(page).filter({ hasText: nome }).tap();
+  const contagem = async (page: Page) =>
+    (await seletor(page).allInnerTexts()).map((texto) => Number(/\d+/.exec(texto)![0]));
+
+  async function mover(page: Page, titulo: string, item: string) {
+    await page.getByRole("button", { name: `Ações de “${titulo}”` }).tap();
+    await page.getByRole("menuitem", { name: item }).tap();
+  }
+
+  test("um agrupamento por vez, com a contagem dos três; a escolha fica, e a ampla volta às colunas", async ({ page }) => {
+    const { titulo } = await criarTopico(page, `Seções ${sufixo()}`);
+    await page.goto("/estudos");
+    await expect(page.getByRole("region")).toHaveCount(1);
+    await expect(coluna(page, "A estudar").getByRole("article", { name: titulo })).toBeVisible();
+    expect((await coluna(page, "A estudar").boundingBox())!.width).toBeGreaterThan(340);
+    const quadro = await (await page.request.get("/api/v1/estudos/quadro")).json();
+    expect(await contagem(page)).toEqual([quadro.aEstudar.length, quadro.emEstudo.length, quadro.totalConcluidos]);
+
+    await escolher(page, "Concluídos");
+    await expect(coluna(page, "Concluídos")).toBeVisible();
+    await expect(coluna(page, "A estudar")).toHaveCount(0);
+    await page.reload();
+    await expect(seletor(page).filter({ hasText: "Concluídos" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.getByRole("region")).toHaveCount(3);
+    await expect(seletor(page)).toHaveCount(0);
+  });
+
+  test("agrupamento vazio mostra o estado vazio e mantém o seletor", async ({ page }) => {
+    const { emEstudo } = await (await page.request.get("/api/v1/estudos/quadro")).json();
+    for (const t of emEstudo as Topico[]) {
+      await page.request.post(`/api/v1/topicos/${t.id}/mover`, { data: { status: "A_ESTUDAR" } });
+    }
+    await page.goto("/estudos");
+    await escolher(page, "Em estudo");
+    await expect(page.getByText("Nada em estudo agora.")).toBeVisible();
+    await expect(seletor(page)).toHaveCount(3);
+  });
+
+  test("menu por toque grava o mesmo que arrastar; concluir e reabrir", async ({ page, browser }) => {
+    const marca = sufixo();
+    const label = await criarLabel(page, `Toque ${marca}`);
+    const tocado = await criarTopico(page, `Tocado ${marca}`, label.id);
+    const arrastado = await criarTopico(page, `Arrastado ${marca}`, label.id);
+    const enviados: Record<string, unknown[]> = {};
+    const registrar = (p: Page) =>
+      p.on("request", (r) => {
+        const id = /topicos\/([^/]+)\/mover/.exec(r.url())?.[1];
+        if (id) (enviados[id] ??= []).push(r.postDataJSON());
+      });
+    /** O que ficou gravado, sem o que é próprio de cada tópico. */
+    const gravado = async (id: string) => {
+      const { aEstudar, emEstudo, concluidos } = await (await page.request.get("/api/v1/estudos/quadro")).json();
+      const t = [...aEstudar, ...emEstudo, ...concluidos].find((x: Topico) => x.id === id);
+      return { status: t.status, label: t.label?.id, concluido: t.concluidoEm !== null };
+    };
+
+    const ampla = await browser.newContext({
+      storageState: await page.context().storageState(),
+      viewport: { width: 1280, height: 900 },
+    });
+    const mesa = await ampla.newPage();
+    registrar(page);
+    registrar(mesa);
+    await mesa.goto("/estudos");
+    await page.goto("/estudos");
+
+    let origem: "A estudar" | "Em estudo" | "Concluídos" = "A estudar";
+    for (const destino of ["Em estudo", "Concluídos", "A estudar"] as const) {
+      await expect(page.getByRole("article", { name: tocado.titulo })).toBeVisible();
+      const antes = await contagem(page);
+      await mover(page, tocado.titulo, `Mover para ${destino}`);
+      // Sai do agrupamento à vista e passa a contar no de destino.
+      await expect(page.getByRole("article", { name: tocado.titulo })).toHaveCount(0);
+      const nomes = ["A estudar", "Em estudo", "Concluídos"];
+      const depois = antes.map((n, i) => n + Number(nomes[i] === destino) - Number(nomes[i] === origem));
+      // Os dois tópicos estão no mesmo quadro: só o tocado se moveu desde a última leitura.
+      await expect.poll(() => contagem(page)).toEqual(depois);
+
+      await arrastar(
+        mesa,
+        coluna(mesa, origem).getByRole("article", { name: arrastado.titulo }),
+        coluna(mesa, destino),
+      );
+      await expect(coluna(mesa, destino).getByRole("article", { name: arrastado.titulo })).toBeVisible();
+      await expect.poll(() => gravado(arrastado.id)).toEqual(await gravado(tocado.id));
+      expect((await gravado(tocado.id)).concluido).toBe(destino === "Concluídos");
+
+      await page.reload();
+      await escolher(page, destino);
+      await expect(page.getByRole("article", { name: tocado.titulo })).toBeVisible();
+      origem = destino;
+    }
+    expect(enviados[tocado.id]).toEqual(enviados[arrastado.id]);
+    expect(enviados[tocado.id]).toHaveLength(3);
+    await ampla.close();
   });
 });

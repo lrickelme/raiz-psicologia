@@ -1,6 +1,7 @@
 "use client";
 
 import { TAMANHO_MAXIMO_LEMBRETE } from "@raiz/shared";
+import { Botao } from "@/components/ui/botao";
 import { useId, type KeyboardEvent, type Ref } from "react";
 
 type CampoLembreteProps = {
@@ -12,6 +13,8 @@ type CampoLembreteProps = {
   /** Confirmação em branco: na criação, nada; na edição, desiste. */
   onVazio?: () => void;
   onCancelar?: () => void;
+  /** Botão de confirmar em tela estreita: Enter confirmar não é evidente no teclado do celular. */
+  acao: string;
   placeholder?: string;
   focarAoAbrir?: boolean;
   ref?: Ref<HTMLTextAreaElement>;
@@ -29,6 +32,7 @@ export function CampoLembrete({
   onConfirmar,
   onVazio,
   onCancelar,
+  acao,
   placeholder,
   focarAoAbrir,
   ref,
@@ -37,14 +41,18 @@ export function CampoLembrete({
   const tamanho = valor.trim().length;
   const excedente = tamanho - TAMANHO_MAXIMO_LEMBRETE;
 
+  function confirmar() {
+    if (tamanho === 0) onVazio?.();
+    else if (excedente <= 0) onConfirmar(valor.trim());
+  }
+
   function aoTeclar(evento: KeyboardEvent) {
     // Enter que fecha a composição de acento ou IME não é confirmação.
     if (evento.nativeEvent.isComposing) return;
     if (evento.key === "Escape") onCancelar?.();
     if (evento.key !== "Enter" || evento.shiftKey) return;
     evento.preventDefault();
-    if (tamanho === 0) onVazio?.();
-    else if (excedente <= 0) onConfirmar(valor.trim());
+    confirmar();
   }
 
   return (
@@ -53,6 +61,7 @@ export function CampoLembrete({
         ref={ref}
         rows={1}
         value={valor}
+        enterKeyHint="done"
         aria-label={rotulo}
         aria-describedby={contadorId}
         aria-invalid={excedente > 0 || undefined}
@@ -74,12 +83,20 @@ export function CampoLembrete({
         <span role="status">
           {excedente > 0
             ? `Passou ${excedente} do limite de ${TAMANHO_MAXIMO_LEMBRETE} caracteres.`
-            : "Enter confirma, Shift+Enter quebra a linha."}
+            : <span className="max-ampla:hidden">Enter confirma, Shift+Enter quebra a linha.</span>}
         </span>
         <span className="font-raiz-mono">
           {tamanho}/{TAMANHO_MAXIMO_LEMBRETE}
         </span>
       </p>
+      <Botao
+        className="self-end ampla:hidden"
+        // Sem tirar o foco do campo, o teclado continua aberto para a próxima anotação.
+        onMouseDown={(evento) => evento.preventDefault()}
+        onClick={confirmar}
+      >
+        {acao}
+      </Botao>
     </div>
   );
 }
