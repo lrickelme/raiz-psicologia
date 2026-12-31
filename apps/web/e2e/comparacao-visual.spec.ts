@@ -182,3 +182,50 @@ test("estudos contra a tela de estudos do design-ref", async ({ page }) => {
   await page.getByRole("heading", { name: "Histórico de estudos" }).waitFor();
   await page.screenshot({ path: join(SAIDA, "estudos-historico.png"), fullPage: true });
 });
+
+test("lembretes contra a tela de lembretes do design-ref, na rota e no dashboard", async ({ page }) => {
+  for (const tela of ["lembretes", "dashboard"]) {
+    await page.goto(`${REFERENCIA}#${tela}`);
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: join(SAIDA, `referencia-${tela}.png`), fullPage: true });
+  }
+
+  await entrar(page);
+  const existentes: { id: string }[] = await (await page.request.get("/api/v1/lembretes")).json();
+  for (const { id } of existentes) await page.request.delete(`/api/v1/lembretes/${id}`);
+  await page.goto("/lembretes");
+  await page.getByText(/^Nenhum lembrete\./).waitFor();
+  await page.screenshot({ path: join(SAIDA, "lembretes-vazio.png") });
+
+  const paciente = await cadastrarPaciente(page, "Beatriz Lemos (lembretes)");
+  const inicio = instanteLocal(hojeLocal(), 21 * 60);
+  await page.request.post("/api/v1/atendimentos", {
+    data: {
+      pacienteId: paciente.id,
+      inicio: inicio.toISOString(),
+      fim: new Date(inicio.getTime() + 50 * 60_000).toISOString(),
+    },
+  });
+  // Os mesmos textos da referência, do mais antigo para o mais recente.
+  const textos = [
+    "Enviar recibo de junho para o Rafael C.",
+    "Reorganizar biblioteca de testes psicológicos.",
+    "Confirmar palestra no CRP — sexta às 19h.",
+    "Comprar caixa de lenços e chá para a sala de espera.",
+    "Ligar para o convênio sobre reembolso da Carla N.",
+    "Renovar registro CRP até dia 30 — anexar comprovante de pagamento.",
+  ];
+  for (const texto of textos) await page.request.post("/api/v1/lembretes", { data: { texto } });
+
+  await page.goto("/lembretes");
+  await page.getByRole("button", { name: /^Fixar “Confirmar/ }).click();
+  await page.getByRole("article", { name: /^Lembrete fixado/ }).waitFor();
+  await page.getByRole("button", { name: /^Editar “Ligar/ }).click();
+  await page.screenshot({ path: join(SAIDA, "lembretes-painel.png"), fullPage: true });
+
+  await page.goto("/");
+  await page.getByRole("article").first().waitFor();
+  await page.screenshot({ path: join(SAIDA, "dashboard-lembretes.png"), fullPage: true });
+  await page.getByRole("button", { name: "Recolher lembretes" }).click();
+  await page.screenshot({ path: join(SAIDA, "dashboard-recolhido.png"), fullPage: true });
+});

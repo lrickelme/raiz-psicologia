@@ -11,6 +11,8 @@ O texto MUST ter no mínimo um caractere e no máximo 500. O limite existe para
 manter o painel legível: lembrete que não cabe em um post-it é outra coisa, e
 provavelmente pertence à agenda ou ao quadro de estudos.
 
+Enter MUST confirmar e Shift+Enter MUST quebrar a linha.
+
 #### Scenario: Anotar
 
 - GIVEN o painel de lembretes aberto
@@ -31,6 +33,14 @@ provavelmente pertence à agenda ou ao quadro de estudos.
 - WHEN o texto passa de 500 caracteres
 - THEN a API responde `422`
 - AND a interface indica o limite antes do envio
+- AND, na interface, o texto não é cortado nem enviado enquanto exceder o limite
+
+#### Scenario: Falha ao gravar
+
+- GIVEN um lembrete confirmado
+- WHEN a gravação falha
+- THEN a interface informa a falha
+- AND o texto volta ao campo, sem apagar o que já tiver sido digitado depois
 
 ### Requirement: Fixar lembrete
 
@@ -77,6 +87,13 @@ em lixeira.
 - THEN a alteração é persistida
 - AND a posição do lembrete no painel não muda
 
+#### Scenario: Desistir da edição
+
+- GIVEN um lembrete em edição
+- WHEN a profissional pressiona Escape ou confirma com o texto vazio
+- THEN a edição é encerrada
+- AND o texto original permanece
+
 #### Scenario: Excluir
 
 - GIVEN um lembrete existente
@@ -84,6 +101,12 @@ em lixeira.
 - THEN ele é removido definitivamente
 - AND a remoção não pede confirmação, porque o texto é curto e recriá-lo custa
       menos que confirmar toda vez
+
+#### Scenario: Duplo clique ao excluir
+
+- GIVEN dois ou mais lembretes no painel
+- WHEN a profissional dá um duplo clique em "Excluir"
+- THEN só aquele lembrete é removido, e não o que sobe para o lugar dele
 
 ### Requirement: Texto criptografado em repouso
 
@@ -141,6 +164,7 @@ Lembrete que exige navegar até ele deixa de ser lembrete. O painel no dashboard
 - WHEN a profissional o recolhe
 - THEN o texto dos lembretes deixa de ser exibido
 - AND o estado recolhido é lembrado no próximo acesso
+- AND o texto não é sequer carregado enquanto o painel estiver recolhido
 
 #### Scenario: Painel vazio
 

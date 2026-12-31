@@ -19,18 +19,9 @@ export const VISOES: { valor: Visao; rotulo: string }[] = [
   { valor: "mes", rotulo: "Mensal" },
 ];
 
-/**
- * Preferências da agenda em cookie, não em localStorage: o servidor as lê e a
- * página já renderiza na visão certa, sem piscar a padrão antes.
- */
+/** Preferências da agenda, gravadas por `lib/preferencia` e lidas no servidor. */
 export const COOKIE_VISAO = "raiz_agenda_visao";
 export const COOKIE_ENCERRADOS = "raiz_agenda_encerrados";
-
-const UM_ANO_S = 365 * 24 * 60 * 60;
-
-export function salvarPreferencia(nome: string, valor: string): void {
-  document.cookie = `${nome}=${valor}; path=/; max-age=${UM_ANO_S}; samesite=strict`;
-}
 
 export function ehVisao(valor: unknown): valor is Visao {
   return valor === "dia" || valor === "semana" || valor === "mes";

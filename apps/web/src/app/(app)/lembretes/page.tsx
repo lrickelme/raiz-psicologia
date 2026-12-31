@@ -1,17 +1,16 @@
+import type { Metadata } from "next";
 import { AreaConteudo } from "@/components/shell/area-conteudo";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
-import { Card } from "@/components/ui/card";
+import { PainelLembretes } from "@/features/lembretes/painel-lembretes";
+
+export const metadata: Metadata = { title: "Lembretes · Raíz" };
 
 export default function LembretesPage() {
   return (
     <>
-      <CabecalhoPagina titulo="Lembretes" descricao="Notas e pendências" />
+      <CabecalhoPagina titulo="Lembretes" descricao="Anotações rápidas do dia a dia" />
       <AreaConteudo>
-        <Card>
-          <p className="text-raiz-corpo text-raiz-texto-terciario">
-            Este módulo é construído na change 05 (lembretes).
-          </p>
-        </Card>
+        <PainelLembretes />
       </AreaConteudo>
     </>
   );

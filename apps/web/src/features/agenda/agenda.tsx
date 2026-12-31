@@ -4,6 +4,7 @@ import { dataLocal, hojeLocal, type DataLocal } from "@raiz/shared";
 import { useState } from "react";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
 import { Botao } from "@/components/ui/botao";
+import { salvarPreferencia } from "@/lib/preferencia";
 import {
   COOKIE_ENCERRADOS,
   COOKIE_VISAO,
@@ -12,7 +13,6 @@ import {
   navegar,
   OCUPA,
   rotuloMeses,
-  salvarPreferencia,
   titulo,
   VISOES,
   type Visao,

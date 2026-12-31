@@ -223,3 +223,18 @@ model TopicoEstudo {
   @@index([status])
   @@map("topico_estudo")
 }
+
+/// Post-it (spec lembretes). O texto costuma trazer nome de paciente, por isso
+/// é cifrado; não é registro clínico, por isso não é auditado e pode ser
+/// excluído (design.md da 05).
+model Lembrete {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  /// Cifrado pela extensão `comum/criptografia`.
+  texto        String
+  /// Hora do servidor ao fixar; nulo se não está fixado. Não define ordem.
+  fixadoEm     DateTime? @map("fixado_em") @db.Timestamptz
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  @@map("lembrete")
+}

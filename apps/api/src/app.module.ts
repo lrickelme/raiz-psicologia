@@ -6,6 +6,7 @@ import { AuditoriaModule } from "./auditoria/auditoria.module";
 import { AuthModule } from "./auth/auth.module";
 import { EstudosModule } from "./estudos/estudos.module";
 import { FinanceiroModule } from "./financeiro/financeiro.module";
+import { LembretesModule } from "./lembretes/lembretes.module";
 import { PacienteModule } from "./paciente/paciente.module";
 import { ProntuarioModule } from "./prontuario/prontuario.module";
 import { HealthController } from "./health/health.controller";
@@ -21,6 +22,7 @@ import { PrismaModule } from "./prisma/prisma.module";
     ProntuarioModule,
     FinanceiroModule,
     EstudosModule,
+    LembretesModule,
   ],
   controllers: [HealthController],
 })

@@ -86,7 +86,22 @@ inicial, com uma resposta diferente porque aqui o conteúdo é operacional e ela
 precisa vê-lo.
 
 Estado de recolhido é preferência de visualização por dispositivo, e segue o mesmo
-mecanismo já usado para a visão preferida do calendário na change 01.
+mecanismo já usado para a visão preferida do calendário na change 01: um cookie que
+o servidor lê, para a página já nascer recolhida. Num estado lido só no navegador,
+os textos piscariam na tela antes de sumir. Recolhido, o painel nem busca a lista.
+
+O painel no dashboard foi confirmado em 31/12/2026, antes da Seção 3, depois de
+levantada a dúvida sobre a exposição de nomes durante o atendimento.
+
+### Enter confirma e nada se perde
+
+O campo aceita quebra de linha com Shift+Enter. Acima de 500 caracteres ele avisa e
+não envia, em vez de cortar: um limite rígido no campo truncaria um texto colado sem
+dizer nada. Se a gravação falha, o texto volta ao campo. Na edição, Escape ou texto
+vazio desistem; apagar um lembrete é só pelo "Excluir".
+
+Como a exclusão não pede confirmação, o segundo clique de um duplo é ignorado. Sem
+isso ele cairia no lembrete que sobe para o lugar do excluído.
 
 ## Arquitetura
 
